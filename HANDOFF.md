@@ -14,7 +14,7 @@ Il s'agit du « Lab EVE-NG 1 : installation et configuration complète » de ma 
 
 ## Déjà fait (dans une session cloud précédente)
 
-Tout est sur GitHub : dépôt `Oussama1803/eve-ng`, branche `claude/eloquent-wright-wj82ti`.
+Tout est sur GitHub : dépôt `Oussama1803/eve-ng`, branche `main`.
 
 ```
 docs/guide.md                  le lab étape par étape, avec les erreurs du PDF corrigées
@@ -60,7 +60,7 @@ Fais l'étape 0, puis lance l'étape 1 et explique-moi le résultat ligne par li
 
 ```powershell
 cd "projet reseau"
-git clone -b claude/eloquent-wright-wj82ti https://github.com/Oussama1803/eve-ng.git eve-ng
+git clone https://github.com/Oussama1803/eve-ng.git eve-ng
 cd eve-ng
 powershell -ExecutionPolicy Bypass -File .\scripts\host\check_host.ps1
 ```

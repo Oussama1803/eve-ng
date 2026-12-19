@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="Test-Basic-Network" id="3f6c2a1e-8b7d-4c52-9a0e-5d1f7b2c9e41" version="1" scripttimeout="300" lock="0" author="lab">
+  <description>Premier test EVE-NG : PC1 - Switch1 - PC2, reseau 192.168.1.0/24</description>
+  <topology>
+    <nodes>
+      <node id="1" name="Switch1" type="iol" template="iol" image="i86bi_linux_l2-adventerprisek9-ms.high_iron_20180619.bin" ethernet="1" serial="0" nvram="1024" ram="1024" delay="0" console="telnet" icon="Switch.png" config="0" left="450" top="200">
+        <interface id="0" name="e0/0" type="ethernet" network_id="1"/>
+        <interface id="16" name="e0/1" type="ethernet" network_id="2"/>
+      </node>
+      <node id="2" name="PC1" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" console="telnet" icon="Desktop.png" config="0" left="250" top="350">
+        <interface id="0" name="eth0" type="ethernet" network_id="1"/>
+      </node>
+      <node id="3" name="PC2" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" console="telnet" icon="Desktop.png" config="0" left="650" top="350">
+        <interface id="0" name="eth0" type="ethernet" network_id="2"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="1" type="bridge" name="Net-PC1" left="350" top="275" visibility="0"/>
+      <network id="2" type="bridge" name="Net-PC2" left="550" top="275" visibility="0"/>
+    </networks>
+  </topology>
+</lab>

@@ -1,0 +1,4 @@
+# Les scripts bash tournent sur EVE-NG (Linux) : toujours en LF.
+*.sh text eol=lf
+*.unl text eol=lf
+

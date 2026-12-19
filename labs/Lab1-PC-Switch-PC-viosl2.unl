@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="Lab1-PC-Switch-PC-viosl2" id="7a2d9c4e-1f3b-4e8a-b6d5-2c9e0f4a7b13" version="1" scripttimeout="300" lock="0" author="lab">
+  <description>Lab EVE-NG 1 : PC1 - Switch1 - PC2, reseau 192.168.1.0/24. Switch vIOS-L2 (pas besoin d'iourc).</description>
+  <topology>
+    <nodes>
+      <node id="1" name="Switch1" type="qemu" template="viosl2" image="viosl2-adventerprisek9-m.SSA.high_iron_20180619" console="telnet" cpu="1" cpulimit="0" ram="1024" ethernet="8" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" delay="0" icon="Switch-2D-L3-Generic-S.svg" config="0" left="450" top="200">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="1"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="2"/>
+      </node>
+      <node id="2" name="PC1" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" console="telnet" icon="Desktop.png" config="0" left="250" top="350">
+        <interface id="0" name="eth0" type="ethernet" network_id="1"/>
+      </node>
+      <node id="3" name="PC2" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" console="telnet" icon="Desktop.png" config="0" left="650" top="350">
+        <interface id="0" name="eth0" type="ethernet" network_id="2"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="1" type="bridge" name="Net-PC1" left="350" top="275" visibility="0"/>
+      <network id="2" type="bridge" name="Net-PC2" left="550" top="275" visibility="0"/>
+    </networks>
+  </topology>
+</lab>

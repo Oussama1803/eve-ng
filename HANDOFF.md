@@ -43,14 +43,16 @@ Erreurs du PDF déjà identifiées (le détail est dans `docs/guide.md`) :
 
 ## Étapes
 
-- [ ] 0. Créer `projet reseau\eve-ng` et y cloner la branche (ou télécharger le ZIP)
-- [ ] 1. Lancer `scripts\host\check_host.ps1` et corriger les points [KO] (VT-x dans le BIOS, Hyper-V/VBS/intégrité de la mémoire)
-- [ ] 2. Télécharger l'ISO EVE-NG Community, le Client Side Pack, VMware Workstation Pro et WinSCP
-- [ ] 3. Créer la VM (4 vCPU ou plus, 8 Go de RAM ou plus, 100 Go de disque, NAT, case VT-x/EPT cochée) et installer EVE-NG
-- [ ] 4. Premier démarrage : changer les mots de passe root et admin, mettre à jour `wireshark_wrapper.bat`, lancer `post_install.sh`
-- [ ] 5. Ajouter les images avec WinSCP puis `install_image.sh`
-- [ ] 6. Monter la topologie de test et faire les pings (PC1 -> 192.168.1.1, PC1 -> PC2), puis capturer le trafic avec Wireshark
-- [ ] 7. Sauvegarde planifiée, `verify.sh` au vert
+- [x] 0. Cloner la branche dans `C:\Users\WaliliFood\eve-ng`
+- [x] 1. Lancer `scripts\host\check_host.ps1` et corriger les points [KO] (VT-x dans le BIOS, Hyper-V/VBS/intégrité de la mémoire)
+- [x] 2. Télécharger l'ISO EVE-NG Community, le Client Side Pack, VMware Workstation Pro et WinSCP
+- [x] 3. Créer la VM (4 vCPU ou plus, 8 Go de RAM ou plus, 100 Go de disque, NAT, case VT-x/EPT cochée) et installer EVE-NG
+- [x] 4. Premier démarrage : changer les mots de passe root et admin, mettre à jour `wireshark_wrapper.bat`, lancer `post_install.sh`
+- [x] 5. Ajouter les images avec WinSCP puis `install_image.sh`
+- [x] 6. Monter la topologie de test et faire les pings (PC1 -> 192.168.1.1, PC1 -> PC2), puis capturer le trafic avec Wireshark
+- [x] 7. Sauvegarde planifiée, `verify.sh` au vert
+
+Les étapes 0 à 7 ont été faites le 19/12/2026 sur la VM `EVE-NG-Lab` (192.168.69.130). verify.sh : 15 OK. Le détail des corrections est dans `docs/guide.md`.
 
 ## Pour commencer
 

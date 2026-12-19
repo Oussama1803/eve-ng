@@ -24,12 +24,20 @@ $ramGB = [math]::Round($cs.TotalPhysicalMemory / 1GB)
 Show "RAM totale (min 16 Go conseille)" "$ramGB Go" ($ramGB -ge 16)
 if ($ramGB -lt 12) { $ok = $false }
 
+# Quand l'hyperviseur Windows tourne, il prend VT-x pour lui et Windows renvoie
+# VirtualizationFirmwareEnabled = False meme si VT-x est active dans le BIOS.
+# Dans ce cas la valeur n'est pas fiable : on ne la compte pas comme KO.
+$hv = $cs.HypervisorPresent
 $virt = $cpu.VirtualizationFirmwareEnabled
-Show "VT-x / AMD-V active dans le BIOS" $virt ($virt -eq $true)
-if (-not $virt) { $ok = $false }
+if ($hv) {
+    Write-Host ("[??]  {0,-32} {1}" -f "VT-x / AMD-V active dans le BIOS", "illisible (hyperviseur actif)")
+    Write-Host "      Relancer ce script une fois l'hyperviseur desactive."
+} else {
+    Show "VT-x / AMD-V active dans le BIOS" $virt ($virt -eq $true)
+    if (-not $virt) { $ok = $false }
+}
 
 # Hyper-V, VBS et "Integrite de la memoire" empechent VMware de passer VT-x a la VM.
-$hv = $cs.HypervisorPresent
 Show "Hyperviseur Windows absent" (-not $hv) (-not $hv)
 if ($hv) {
     Write-Host "      Hyper-V / VBS est actif. VMware tournera, mais EVE-NG ne verra pas VT-x."
@@ -39,10 +47,13 @@ if ($hv) {
     $ok = $false
 }
 
-Write-Host "`n== Disques (min 100 Go libres, SSD) =="
+# Le disque de la VM (100 Go) est dynamique : il ne prend de la place qu'en se
+# remplissant. EVE-NG + quelques images IOL/QEMU tiennent dans 40 a 60 Go.
+Write-Host "`n== Disques (60 Go libres minimum, 100 Go conseilles, SSD) =="
 Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
     $free = [math]::Round($_.FreeSpace / 1GB)
-    Show ("Libre sur {0}" -f $_.DeviceID) "$free Go" ($free -ge 100)
+    $note = if ($free -ge 100) { "$free Go" } elseif ($free -ge 60) { "$free Go (suffisant, disque VM dynamique)" } else { "$free Go (trop juste)" }
+    Show ("Libre sur {0}" -f $_.DeviceID) $note ($free -ge 60)
 }
 
 Write-Host ""

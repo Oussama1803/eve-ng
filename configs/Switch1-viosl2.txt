@@ -1,0 +1,29 @@
+! Switch1 en vIOS-L2 : meme config que Switch1.txt, ports GigabitEthernet0/0 et 0/1.
+! A coller apres "enable" puis "configure terminal".
+! Mots de passe du PDF ("cisco") : OK pour un lab isole, jamais ailleurs.
+hostname Switch1
+no ip domain-lookup
+interface Vlan1
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/0
+ description PC1
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast edge
+ no shutdown
+interface GigabitEthernet0/1
+ description PC2
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast edge
+ no shutdown
+enable secret cisco
+line con 0
+ password cisco
+ login
+ logging synchronous
+line vty 0 4
+ password cisco
+ login
+end

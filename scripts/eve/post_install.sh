@@ -8,7 +8,9 @@ set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Lance ce script en root."; exit 1; }
 
 echo "== 1. Virtualisation vue par EVE-NG =="
-n=$(grep -cE '(vmx|svm)' /proc/cpuinfo || true)
+# On ne compte que les lignes "flags" : les noyaux recents ajoutent une ligne
+# "vmx flags" par CPU, ce qui doublait le resultat (8 au lieu de 4).
+n=$(grep -cE '^flags.*\b(vmx|svm)\b' /proc/cpuinfo || true)
 if [ "$n" -eq 0 ]; then
     echo "KO : VT-x/AMD-V absent dans la VM. Coche 'Virtualize Intel VT-x/EPT or AMD-V/RVI'"
     echo "dans VMware et verifie que Hyper-V est desactive sous Windows. Arret."
@@ -41,6 +43,9 @@ Description=Desactive Transparent Huge Pages (lab EVE-NG)
 
 [Service]
 Type=oneshot
+# Sans RemainAfterExit, le service apparait "inactive" une fois l'echo fait,
+# ce qui fait croire a une panne dans systemctl et dans verify.sh.
+RemainAfterExit=yes
 ExecStart=/bin/sh -c 'echo never > /sys/kernel/mm/transparent_hugepage/enabled'
 
 [Install]

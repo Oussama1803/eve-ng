@@ -15,7 +15,13 @@ check "Interface web repond (http://localhost)" curl -fsS -o /dev/null http://lo
 check "Apache actif"                            systemctl is-active --quiet apache2
 check "MySQL actif"                             systemctl is-active --quiet mysql
 check "Au moins une image IOL"                  sh -c 'ls /opt/unetlab/addons/iol/bin/*.bin'
-check "Licence iourc presente (si IOL)"         test -s /opt/unetlab/addons/iol/bin/iourc
+# Sans iourc, les images IOL ne demarrent pas, mais le lab tourne avec vIOS-L2 (QEMU) :
+# c'est une information, pas une erreur.
+if [ -s /opt/unetlab/addons/iol/bin/iourc ]; then
+    echo "[x] Licence iourc presente"; pass=$((pass+1))
+else
+    echo "[-] Licence iourc absente : IOL inutilisable, utiliser vIOS-L2 (non compte)"
+fi
 check "Au moins une image QEMU"                 sh -c 'ls -d /opt/unetlab/addons/qemu/*/'
 check "Au moins un lab cree"                    sh -c 'find /opt/unetlab/labs -name "*.unl" | grep -q .'
 

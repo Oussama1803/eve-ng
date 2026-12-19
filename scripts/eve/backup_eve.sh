@@ -8,8 +8,11 @@
 # Usage :  ./backup_eve.sh            (labs + config + base)
 #          ./backup_eve.sh --images   (ajoute /opt/unetlab/addons)
 # Planifier chaque nuit a 2h :
-#   (crontab -l 2>/dev/null; echo "0 2 * * * /root/backup_eve.sh >> /var/log/backup_eve.log 2>&1") | crontab -
+#   (crontab -l 2>/dev/null; echo "0 2 * * * /root/eve/backup_eve.sh >> /var/log/backup_eve.log 2>&1") | crontab -
 set -euo pipefail
+status=0
+# Les dumps contiennent les hash des mots de passe web : lisibles par root seulement.
+umask 077
 
 BACKUP_DIR=/backup/eve-ng
 KEEP=7
@@ -20,9 +23,18 @@ mkdir -p "$DEST"
 
 tar -czf "$DEST/labs.tar.gz"   -C /opt/unetlab labs
 tar -czf "$DEST/config.tar.gz" -C /opt/unetlab/html includes
-# eve_ng_db est la base utilisee par l'interface web d'EVE-NG Community.
-mysqldump --single-transaction eve_ng_db > "$DEST/eve_ng_db.sql" \
-    || echo "Avertissement : dump MySQL echoue (verifie le nom de la base avec 'mysql -e \"show databases\"')."
+# eve_ng_db : utilisateurs et dossiers de l'interface web. guacdb : console HTML5.
+# MySQL refuse root sans mot de passe sur EVE-NG. On passe par le compte de
+# maintenance d'Ubuntu (/etc/mysql/debian.cnf, lisible par root seulement) :
+# aucun mot de passe n'est ecrit dans ce script.
+MYCNF=/etc/mysql/debian.cnf
+for db in eve_ng_db guacdb; do
+    if ! mysqldump --defaults-file="$MYCNF" --single-transaction "$db" > "$DEST/$db.sql"; then
+        echo "ERREUR : dump MySQL de $db echoue."
+        rm -f "$DEST/$db.sql"
+        status=1
+    fi
+done
 
 if [ "${1:-}" = "--images" ]; then
     tar -czf "$DEST/addons.tar.gz" -C /opt/unetlab addons
@@ -34,3 +46,4 @@ ls -1dt "$BACKUP_DIR"/*/ | tail -n +$((KEEP + 1)) | xargs -r rm -rf
 du -sh "$DEST"
 echo "Sauvegarde terminee : $DEST"
 echo "Copie-la aussi HORS de la VM (WinSCP), sinon elle disparait avec la VM."
+exit $status

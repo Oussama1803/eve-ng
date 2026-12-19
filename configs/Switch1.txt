@@ -26,13 +26,15 @@ interface Ethernet0/1
 !
 enable secret cisco
 !
+! Compte local plutot qu'un simple "password" de ligne (comme dans le PDF) :
+! le mot de passe est hache (secret), et c'est ce qu'attend l'export de configs
+! d'EVE-NG (More actions > Export all CFGs), qui se connecte en cisco / cisco.
+username cisco secret cisco
 line con 0
- password cisco
- login
+ login local
  logging synchronous
 line vty 0 15
- password cisco
- login
+ login local
 !
 end
 copy running-config startup-config

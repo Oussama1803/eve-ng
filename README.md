@@ -15,9 +15,11 @@ scripts/eve/verify.sh          checklist de validation automatique
 scripts/eve/backup_eve.sh      sauvegarde labs + config + base MySQL, avec rotation
 scripts/eve/maintenance.sh     maintenance sans effacer l'état des nœuds
 scripts/eve/console_send.py    envoie des commandes à la console telnet d'un nœud
+scripts/eve/vnc_shot.py        capture PNG de l'écran d'un nœud VNC (Kali, Linux)
 configs/                       configs de Switch1 (IOL et vIOS-L2), PC1, PC2, wrapper Wireshark par clé SSH
 labs/Lab1-PC-Switch-PC-viosl2.unl   topologie PC1 - Switch1 - PC2, switch vIOS-L2 (validée)
 labs/Test-Basic-Network.unl         même topologie avec un switch IOL (demande iourc)
+labs/Test-Kali.unl                  un nœud Kali seul, pour tester une image Linux
 ```
 
 ## État
@@ -30,5 +32,6 @@ Validé le 19/12/2026 sur une VM VMware Workstation (EVE-NG 6.2.0-4, 4 vCPU, 8 G
 - [x] Images ajoutées (vIOS-L2, CSR1000v, Kali 2019.3, c3725, IOL sans iourc)
 - [x] Topologie de test : ping PC1 <-> PC2, table MAC, capture Wireshark
 - [x] Sauvegarde planifiée, verify.sh au vert (15 OK)
-
-Reste à tester sur la VM : `maintenance.sh`, l'export des configs dans le `.unl`, le démarrage d'un nœud Kali.
+- [x] maintenance.sh testé, et corrigé : redémarrer apache2 tuait tous les nœuds
+- [x] Configs exportées dans le .unl vIOS-L2 (Export all CFGs), le lab démarre déjà configuré
+- [x] Nœud Kali 2019.3 démarré jusqu'à l'écran de connexion

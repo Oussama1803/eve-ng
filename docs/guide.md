@@ -145,6 +145,13 @@ Le script range l'image dans le bon dossier, décompresse les `.tgz` et lance `f
 
 Identifiants des images Linux du pack : voir le tableau du PDF (Kali 2019.3 : `root` / `toor`).
 
+Pour vérifier qu'une image Linux démarre, `labs/Test-Kali.unl` contient un seul nœud Kali (2 vCPU, 4 Go, console VNC) relié à un réseau isolé. Sur la VM de référence, Kali arrive à l'écran de connexion graphique en moins de 2 min 30, et le message « Connection failed » est normal : il n'y a pas de DHCP sur ce réseau. Deux pièges vus en écrivant ce lab à la main :
+
+- Un nœud `linux` écrit à la main dans un `.unl` doit avoir un attribut `firstmac` (par exemple `firstmac="00:50:00:00:01:00"`). Sans lui, EVE-NG calcule une MAC à partir de l'id du lab, qui est un UUID, et l'API répond « A non-numeric value encountered » : le lab ne s'ouvre pas. L'interface web met cet attribut toute seule quand elle crée le nœud.
+- EVE-NG ne démarre que les nœuds du lab ouvert dans ta session. Pour passer d'un lab à un autre, il faut arrêter les nœuds du premier (Stop all nodes) puis Close lab.
+
+Pour voir l'écran d'un nœud VNC sans client VNC, `scripts/eve/vnc_shot.py` en fait une capture PNG depuis EVE-NG : `python3 /root/eve/vnc_shot.py 32769 /tmp/kali.png`.
+
 ## 6. Première topologie [Web]
 
 Deux topologies sont fournies, selon le switch :
@@ -214,8 +221,11 @@ Corrections par rapport au PDF :
 
 - Sauvegarde : les bases MySQL `eve_ng_db` (utilisateurs, dossiers) et `guacdb` (console HTML5) sont ajoutées. Sur EVE-NG, MySQL refuse `root` sans mot de passe : le script passe par le compte de maintenance d'Ubuntu (`/etc/mysql/debian.cnf`), sans mot de passe écrit dans le script. Les fichiers sont lisibles par root seulement, car le dump contient les hash des mots de passe web. Les images ne sont sauvegardées que sur demande (`--images`), et seules les 7 dernières sauvegardes sont gardées.
 - Limites : le cron ne tourne que si la VM est allumée à 2 h, et les sauvegardes restent dans la VM. Récupère-les régulièrement sur le PC : `scp -r eve:/backup/eve-ng .`
-- `labs.tar.gz` contient les topologies, pas les configs tapées dans les nœuds (elles vivent dans `/opt/unetlab/tmp`). Pour les ranger dans le `.unl`, utilise More actions > Export all CFGs dans l'interface web.
+- `labs.tar.gz` contient les topologies, pas les configs tapées dans les nœuds (elles vivent dans `/opt/unetlab/tmp`). Pour les ranger dans le `.unl`, utilise More actions > Export all CFGs dans l'interface web, nœuds démarrés. Les configs sont stockées dans le `.unl` en base64. Coche ensuite « Startup-configs » (ou mets `config="1"` sur les nœuds) pour qu'un lab importé ailleurs démarre déjà configuré. C'est le cas du `.unl` vIOS-L2 du dépôt.
+- Export et mots de passe : pour lire la config d'un vIOS-L2, EVE-NG se connecte à sa console avec `cisco` / `cisco` en utilisateur local. Avec la config du PDF (`password cisco` sur la ligne, sans utilisateur), l'export échoue avec « Failed to export config (16) ». Les configs du dépôt utilisent donc `username cisco secret cisco` et `login local`, ce qui est aussi plus propre : le mot de passe est haché.
+- Export et délai : EVE-NG ne laisse que 15 secondes à l'export d'un vIOS-L2, et il en faut environ 8 quand tout va bien. Si l'export échoue juste après une connexion à la console, ferme la session (`exit`) et relance : il est passé au troisième essai sur la VM de référence.
 - Maintenance : le PDF fait `rm -rf /opt/unetlab/tmp/*`. Ce dossier contient l'état de tous les nœuds (configs sauvegardées, disques de travail). Le vider revient à effacer tous tes labs. `maintenance.sh` ne le fait qu'avec `--wipe-tmp`, quand aucun nœud ne tourne, et après confirmation.
+- Maintenance encore : le PDF redémarre `apache2` à chaque passage. Or les nœuds lancés depuis l'interface web sont des processus fils d'Apache : `systemctl restart apache2` les tue tous d'un coup, sans arrêt propre. Constaté sur la VM de référence : 11 processus de nœuds avant, 0 après. `maintenance.sh` ne redémarre donc les services qu'avec `--restart-services`, et refuse si un nœud tourne. Ce qui a été sauvegardé (`write memory`, `save` sur VPCS) survit, le reste est perdu.
 
 ## 9. Validation
 

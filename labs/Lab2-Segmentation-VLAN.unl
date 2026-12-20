@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="Lab2-Segmentation-VLAN" id="77af8e35-9389-44a2-af59-8008024490ad" version="1" scripttimeout="600" lock="0" author="Oussama Benachour">
+  <description>Lab 2 : VLAN 10 USERS et VLAN 20 SERVERS sur deux switches vIOS-L2 relies par un trunk 802.1Q, routage inter-VLAN par R1 (router-on-a-stick).</description>
+  <topology>
+    <nodes>
+      <node id="1" name="SW1" type="qemu" template="viosl2" image="viosl2-adventerprisek9-m.SSA.high_iron_20180619" console="telnet" cpu="1" cpulimit="1" ram="1024" ethernet="8" uuid="e5b4eba4-f850-4d66-8c15-0e703c50afa1" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" delay="0" icon="Switch-2D-L3-Generic-S.svg" config="0" left="348" top="249">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="1"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="3"/>
+        <interface id="2" name="Gi0/2" type="ethernet" network_id="4"/>
+      </node>
+      <node id="2" name="SW2" type="qemu" template="viosl2" image="viosl2-adventerprisek9-m.SSA.high_iron_20180619" console="telnet" cpu="1" cpulimit="1" ram="1024" ethernet="8" uuid="e1eab8ae-310b-43c9-b219-4f471718610c" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" delay="0" icon="Switch-2D-L3-Generic-S.svg" config="0" left="654" top="246">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="1"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="2"/>
+        <interface id="2" name="Gi0/2" type="ethernet" network_id="5"/>
+        <interface id="3" name="Gi0/3" type="ethernet" network_id="6"/>
+      </node>
+      <node id="3" name="R1" type="dynamips" template="c3725" image="c3725-adventerprisek9-mz.124-15.T14.image" idlepc="0x60c08728" nvram="128" ram="256" console="telnet" delay="0" icon="Router-2D-Gen-White-S.svg" config="0" left="648" top="78">
+        <interface id="0" name="fa0/0" type="ethernet" network_id="2"/>
+      </node>
+      <node id="4" name="PC1" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="PC-2D-Desktop-Generic-S.svg" config="0" left="198" top="420">
+        <interface id="0" name="eth0" type="ethernet" network_id="3"/>
+      </node>
+      <node id="5" name="PC2" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="PC-2D-Desktop-Generic-S.svg" config="0" left="400" top="420">
+        <interface id="0" name="eth0" type="ethernet" network_id="4"/>
+      </node>
+      <node id="6" name="PC3" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="PC-2D-Desktop-Generic-S.svg" config="0" left="600" top="420">
+        <interface id="0" name="eth0" type="ethernet" network_id="5"/>
+      </node>
+      <node id="7" name="PC4" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="PC-2D-Desktop-Generic-S.svg" config="0" left="798" top="420">
+        <interface id="0" name="eth0" type="ethernet" network_id="6"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="1" type="bridge" name="Net-SW1iface_0" left="408" top="289" visibility="0" icon="lan.png"/>
+      <network id="2" type="bridge" name="Net-SW2iface_1" left="714" top="286" visibility="0" icon="lan.png"/>
+      <network id="3" type="bridge" name="Net-SW1iface_1" left="408" top="289" visibility="0" icon="lan.png"/>
+      <network id="4" type="bridge" name="Net-PC2iface_0" left="460" top="460" visibility="0" icon="lan.png"/>
+      <network id="5" type="bridge" name="Net-PC3iface_0" left="660" top="460" visibility="0" icon="lan.png"/>
+      <network id="6" type="bridge" name="Net-PC4iface_0" left="860" top="460" visibility="0" icon="lan.png"/>
+    </networks>
+  </topology>
+</lab>

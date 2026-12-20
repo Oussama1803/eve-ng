@@ -16,8 +16,11 @@ scripts/eve/backup_eve.sh      sauvegarde labs + config + base MySQL, avec rotat
 scripts/eve/maintenance.sh     maintenance sans effacer l'état des nœuds
 scripts/eve/console_send.py    envoie des commandes à la console telnet d'un nœud
 scripts/eve/vnc_shot.py        capture PNG de l'écran d'un nœud VNC (Kali, Linux)
+docs/lab2.md                   Lab 2 : VLAN, trunk 802.1Q, routage inter-VLAN
 configs/                       configs de Switch1 (IOL et vIOS-L2), PC1, PC2, wrapper Wireshark par clé SSH
+configs/lab2/                  configs de SW1, SW2 et R1 du Lab 2
 labs/Lab1-PC-Switch-PC-viosl2.unl   topologie PC1 - Switch1 - PC2, switch vIOS-L2 (validée)
+labs/Lab2-Segmentation-VLAN.unl     deux switches vIOS-L2, trunk, R1 router-on-a-stick, 4 PC (validée)
 labs/Test-Basic-Network.unl         même topologie avec un switch IOL (demande iourc)
 labs/Test-Kali.unl                  un nœud Kali seul, pour tester une image Linux
 ```
@@ -35,3 +38,4 @@ Validé le 19/12/2026 sur une VM VMware Workstation (EVE-NG 6.2.0-4, 4 vCPU, 8 G
 - [x] maintenance.sh testé, et corrigé : redémarrer apache2 tuait tous les nœuds
 - [x] Configs exportées dans le .unl vIOS-L2 (Export all CFGs), le lab démarre déjà configuré
 - [x] Nœud Kali 2019.3 démarré jusqu'à l'écran de connexion
+- [x] Lab 2 (20/12/2026) : VLAN 10 et 20 isolés, routage inter-VLAN par R1, ping PC1 -> PC2 et PC4 en TTL 63

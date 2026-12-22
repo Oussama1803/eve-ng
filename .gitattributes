@@ -1,5 +1,18 @@
-# Les scripts bash tournent sur EVE-NG (Linux) : toujours en LF.
-*.sh text eol=lf
-*.unl text eol=lf
+# Tout le texte est stocke en LF dans Git.
+* text=auto
 
-*.py text eol=lf
+# Fichiers lus par EVE-NG (Linux) ou colles dans une console : toujours en LF.
+*.sh  text eol=lf
+*.py  text eol=lf
+*.unl text eol=lf
+*.txt text eol=lf
+*.vpc text eol=lf
+*.md  text eol=lf
+
+# Fichiers lus par Windows.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.pcap binary
+*.pcapng binary

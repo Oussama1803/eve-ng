@@ -1,8 +1,7 @@
-Building configuration...
-
-Current configuration : 3066 bytes
-!
-! Last configuration change at 23:38:57 UTC Sat Dec 19 2026
+! SW1, Lab 2 : trunk vers SW2, PC1 (VLAN 10), PC2 (VLAN 20).
+! Issu de show running-config. A coller apres "enable" puis "configure terminal".
+! Ajoute a la main : les blocs "vlan", que le switch range dans vlan.dat et que
+! show running-config n'affiche pas. Bannieres IOSv retirees.
 !
 version 15.2
 service timestamps debug datetime msec
@@ -15,38 +14,18 @@ hostname SW1
 boot-start-marker
 boot-end-marker
 !
-!
-!
 no aaa new-model
-!
-!
-!
-!
-!
-!
-!
 !
 ip cef
 no ipv6 cef
 !
-!
-!
 spanning-tree mode pvst
 spanning-tree extend system-id
 !
-!
-! 
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
-!
+vlan 10
+ name USERS
+vlan 20
+ name SERVERS
 !
 interface GigabitEthernet0/0
  switchport trunk encapsulation dot1q
@@ -85,44 +64,10 @@ ip http server
 ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
 ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
 !
-!
-!
-!
-!
-!
 control-plane
-!
-banner exec ^C
-**************************************************************************
-* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
-* education. IOSv is provided as-is and is not supported by Cisco's      *
-* Technical Advisory Center. Any use or disclosure, in whole or in part, *
-* of the IOSv Software or Documentation to any third party for any       *
-* purposes is expressly prohibited except as otherwise authorized by     *
-* Cisco in writing.                                                      *
-**************************************************************************^C
-banner incoming ^C
-**************************************************************************
-* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
-* education. IOSv is provided as-is and is not supported by Cisco's      *
-* Technical Advisory Center. Any use or disclosure, in whole or in part, *
-* of the IOSv Software or Documentation to any third party for any       *
-* purposes is expressly prohibited except as otherwise authorized by     *
-* Cisco in writing.                                                      *
-**************************************************************************^C
-banner login ^C
-**************************************************************************
-* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
-* education. IOSv is provided as-is and is not supported by Cisco's      *
-* Technical Advisory Center. Any use or disclosure, in whole or in part, *
-* of the IOSv Software or Documentation to any third party for any       *
-* purposes is expressly prohibited except as otherwise authorized by     *
-* Cisco in writing.                                                      *
-**************************************************************************^C
 !
 line con 0
 line aux 0
 line vty 0 4
-!
 !
 end

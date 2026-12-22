@@ -1,0 +1,32 @@
+# Images d'equipements : proprietaires ou trop lourdes, jamais dans Git
+*.qcow2
+*.vmdk
+*.ova
+*.iso
+*.img
+*.bin
+*.image
+*.tgz
+*.tar.gz
+iourc
+
+# Cles et secrets
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+.env
+
+# Exports bruts OPNsense : ils contiennent des hash et des cles
+config-*.xml
+
+# Captures et fichiers temporaires
+*.pcap
+*.pcapng
+*.sql
+*.log
+*.orig
+*.bak
+__pycache__/
+*.pyc

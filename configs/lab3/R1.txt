@@ -1,0 +1,64 @@
+! R1, Lab 3 : routage inter-VLAN et serveur DHCP du VLAN 10.
+! Issu de show running-config. A coller apres "enable" puis "configure terminal".
+! Ajoute a la main : le "no shutdown" de Fa0/0, que show running-config n'affiche pas.
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+no aaa new-model
+memory-size iomem 5
+ip cef
+!
+no ip dhcp use vrf connected
+ip dhcp excluded-address 192.168.10.1 192.168.10.99
+!
+ip dhcp pool USERS
+   network 192.168.10.0 255.255.255.0
+   default-router 192.168.10.1
+!
+multilink bundle-name authenticated
+!
+archive
+ log config
+  hidekeys
+!
+interface FastEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface FastEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+interface FastEthernet0/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+ip forward-protocol nd
+!
+ip http server
+no ip http secure-server
+!
+control-plane
+!
+line con 0
+line aux 0
+line vty 0 4
+ login
+!
+end

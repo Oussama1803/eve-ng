@@ -8,8 +8,8 @@ Un réseau d'entreprise monté pas à pas dans EVE-NG Community : d'abord la com
 |---|---|---|
 | 1 | [Installation d'EVE-NG et connectivité de base](docs/guide.md) | réalisé, 19/12/2026 |
 | 2 | [VLAN, trunk 802.1Q, routage inter-VLAN](docs/lab2.md) | réalisé, 20/12/2026 |
-| 3 | Sécurité de niveau 2 : VLAN natif, port-security, DHCP snooping, DAI, BPDU guard | prochain |
-| 4 | ACL, SSH, VLAN de gestion | prévu |
+| 3 | [Sécurité de niveau 2 : VLAN natif, port-security, DHCP snooping, DAI, BPDU guard](docs/lab3-l2-security.md) | réalisé, 22/12/2026, sauf racine STP |
+| 4 | ACL, SSH, VLAN de gestion | prochain |
 | 5 | Pare-feu et DMZ | prévu |
 | 6 | OSPF authentifié, VPN IPsec | prévu |
 | 7 | IDS/IPS | optionnel |
@@ -31,21 +31,26 @@ graph TD
 
 Testé : PC1 joint PC3 à travers le trunk. Sans routeur, PC1 ne joint pas PC2. Avec R1, il le joint, et le TTL passe de 64 à 63.
 
+Au Lab 3, trois protections ont été testées par un blocage réel : port-security ferme le port d'un poste inconnu, DHCP snooping coupe un serveur DHCP non autorisé, et DAI rejette les ARP d'une adresse non attribuée.
+
 ## Contenu
 
 ```
 docs/guide.md                  Lab 1 pas à pas, avec les corrections du PDF
 docs/lab2.md                   Lab 2 : étapes, tests, faiblesses restantes
+docs/lab3-l2-security.md       Lab 3 : protections, tests de blocage, limites
 docs/architecture.md           zones, frontières, flux, ressources, feuille de route
 docs/ip-addressing.md          réseaux, équipements, ports des switches
 
 labs/Lab1-PC-Switch-PC-viosl2.unl   PC1, Switch1, PC2 en vIOS-L2 (validé)
 labs/Lab2-Segmentation-VLAN.unl     deux switches, R1, quatre PC (validé)
+labs/Lab3-Securite-L2.unl           Lab 2 durci au niveau 2, configs incluses
 labs/Test-Basic-Network.unl         Lab 1 avec un switch IOL (demande iourc)
 labs/Test-Kali.unl                  un nœud Kali seul
 
 configs/                       Lab 1 : Switch1, PC1, PC2, et wrapper Wireshark par clé SSH
 configs/lab2/                  SW1, SW2, R1
+configs/lab3/                  SW1, SW2, R1 après durcissement
 
 scripts/host/check_host.ps1    vérifie le PC Windows (VT-x, Hyper-V, RAM, disque)
 scripts/eve/post_install.sh    mise à jour, SSH, réglages noyau, THP

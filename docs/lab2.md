@@ -4,12 +4,14 @@ Fichier : `labs/Lab2-Segmentation-VLAN.unl`. Configs : `configs/lab2/`.
 
 ## Topologie
 
-```
-PC1 (VLAN 10) ─ Gi0/1 ┐                     ┌ Gi0/2 ─ PC3 (VLAN 10)
-PC2 (VLAN 20) ─ Gi0/2 ┤ SW1 ══ trunk ══ SW2 ┤ Gi0/3 ─ PC4 (VLAN 20)
-                      └ Gi0/0       Gi0/0 ┘ Gi0/1
-                                              ║ trunk 802.1Q
-                                           R1 Fa0/0 (.10 et .20)
+```mermaid
+graph TD
+  R1["R1, Fa0/0.10 et Fa0/0.20"] ---|"trunk : Fa0/0, Gi0/1"| SW2
+  SW2 ---|"trunk : Gi0/0, Gi0/0"| SW1
+  SW1 ---|"Gi0/1"| PC1["PC1, VLAN 10"]
+  SW1 ---|"Gi0/2"| PC2["PC2, VLAN 20"]
+  SW2 ---|"Gi0/2"| PC3["PC3, VLAN 10"]
+  SW2 ---|"Gi0/3"| PC4["PC4, VLAN 20"]
 ```
 
 | Équipement | Image | Rôle |
@@ -48,10 +50,20 @@ FastEthernet0/1            unassigned      YES unset  administratively down down
 
 - Une console VPCS n'accepte qu'un client à la fois : fermer l'onglet de console avant d'y envoyer des commandes par script.
 - R1 affiche `%CDP-4-DUPLEX_MISMATCH` : le c3725 émulé négocie en half duplex face au vIOS-L2 en full. Sans effet sur le lab, mais `duplex full` sur Fa0/0 fait taire le message.
-- Le VLAN natif est resté le VLAN 1, ce qui expose au double tagging. C'est la prochaine étape de durcissement.
+- Les VLAN sont enregistrés dans `vlan.dat`, pas dans la running-config. Les fichiers de `configs/lab2/` contiennent donc des blocs `vlan` ajoutés à la main. Même chose pour le `no shutdown` de Fa0/0 sur R1.
+- Le `.unl` ne contient pas encore les configs des équipements. Importé ailleurs, le lab démarre vierge : coller les fichiers de `configs/lab2/`.
 
-## Suite prévue
+## Ce qui n'est pas encore protégé
 
-- DMZ en VLAN 30 avec un honeypot (Cowrie), pare-feu par zones sur R1, Kali comme attaquant extérieur.
-- Durcissement niveau 2 : VLAN natif inutilisé, ports libres en shutdown, DTP désactivé.
-- ACL entre VLAN, table de correspondance Cisco / Huawei VRP.
+Ce lab sépare et route. Il ne filtre rien et ses équipements ne sont pas durcis.
+
+| Faiblesse | Conséquence | Traitée au |
+|---|---|---|
+| VLAN natif 1, tous les VLAN autorisés sur les trunks | saut de VLAN par double étiquette | Lab 3 |
+| DTP actif | une négociation de trunk reste possible | Lab 3 |
+| Ports inutilisés allumés, dans le VLAN 1 | accès physique au réseau | Lab 3 |
+| Racine STP non fixée | un switch ajouté peut devenir racine | Lab 3 |
+| Aucune ACL entre les VLAN | le VLAN 10 joint tout le VLAN 20 | Lab 4 |
+| Console sans mot de passe, pas de SSH, serveur HTTP actif | administration non protégée | Lab 4 |
+
+La suite est décrite dans [architecture.md](architecture.md), et les adresses dans [ip-addressing.md](ip-addressing.md).

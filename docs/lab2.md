@@ -62,7 +62,7 @@ Ce lab sépare et route. Il ne filtre rien et ses équipements ne sont pas durci
 | VLAN natif 1, tous les VLAN autorisés sur les trunks | saut de VLAN par double étiquette | Lab 3 |
 | DTP actif | une négociation de trunk reste possible | Lab 3 |
 | Ports inutilisés allumés, dans le VLAN 1 | accès physique au réseau | Lab 3 |
-| Racine STP non fixée | un switch ajouté peut devenir racine | Lab 3, reste à faire |
+| Racine STP non fixée | un switch ajouté peut devenir racine | Lab 3 |
 | Aucune ACL entre les VLAN | le VLAN 10 joint tout le VLAN 20 | Lab 4 |
 | Console sans mot de passe, pas de SSH, serveur HTTP actif | administration non protégée | Lab 4 |
 

@@ -1,4 +1,4 @@
-! SW1, Lab 3 : trunk durci vers SW2, port-security, BPDU guard, DHCP snooping, DAI.
+! SW1, Lab 3 : trunk durci vers SW2, port-security, BPDU guard, STP secondaire, DHCP snooping, DAI.
 ! Issu de show running-config. A coller apres "enable" puis "configure terminal".
 ! Bannieres IOSv retirees. Les adresses MAC sticky sont celles des VPCS du lab : a
 ! retirer si les postes changent.
@@ -28,6 +28,7 @@ no ipv6 cef
 !
 spanning-tree mode pvst
 spanning-tree extend system-id
+spanning-tree vlan 10,20 priority 8192
 !
 vlan 10
  name USERS

@@ -28,6 +28,7 @@ Les postes du VLAN 10 prennent leur adresse par DHCP, à partir de 192.168.10.10
 | Ports libres éteints, VLAN 998 | SW1 Gi0/3 et Gi1/0-3, SW2 Gi1/0-3 | un branchement sur une prise libre | non |
 | Port-security, 1 adresse MAC, sticky | ports des PC | un autre appareil sur la prise | oui |
 | BPDU guard et PortFast | ports des PC | un switch branché à la place d'un PC | non |
+| Racine STP choisie et root guard | SW2, Gi0/0 et Gi0/1 | un autre switch qui prend la place de racine | oui |
 | DHCP snooping | VLAN 10 et 20 | un serveur DHCP non autorisé | oui |
 | DAI | VLAN 10 et 20 | une fausse association IP et MAC | oui |
 
@@ -76,6 +77,20 @@ interface range gi0/1 - 2
 ```
 
 `maximum 1` et `violation shutdown` sont les valeurs par défaut : `show running-config` ne les affiche pas.
+
+### Racine STP
+
+```
+! SW2, racine : R1 est branché dessus
+spanning-tree vlan 10,20 priority 4096
+interface range gi0/0 - 1
+ spanning-tree guard root
+
+! SW1, suppléant
+spanning-tree vlan 10,20 priority 8192
+```
+
+La plus petite priorité gagne. Avant ce réglage, SW1 était racine parce que son adresse MAC était la plus petite, pas par choix.
 
 ### DHCP
 
@@ -167,6 +182,19 @@ host (192.168.10.101) not reachable
 
 SW1 compte 6 messages ARP rejetés dans le VLAN 10. Après un nouveau `ip dhcp`, PC1 joint PC3 et PC2 à 3 sur 3.
 
+### Root guard (23/12/2026)
+
+SW1 prend la priorité 0 dans le VLAN 10, meilleure que celle de SW2.
+
+```
+%SPANTREE-2-ROOTGUARD_BLOCK: Root guard blocking port GigabitEthernet0/0 on VLAN0010.
+
+SW2#show spanning-tree inconsistentports
+VLAN0010             GigabitEthernet0/0       Root Inconsistent
+```
+
+SW2 reste racine et bloque le trunk pour le VLAN 10 : PC1 ne joint plus PC3. SW1 reprend ensuite la priorité 8192. Le port se rouvre seul (`ROOTGUARD_UNBLOCK`), sans `shutdown`, moins de 30 secondes plus tard, puis repasse par les états d'écoute et d'apprentissage. PC1 et PC3 joignent à nouveau tout le monde à 3 sur 3.
+
 ### Trafic normal, toutes protections actives
 
 | De | Vers | Résultat | TTL |
@@ -184,11 +212,12 @@ Une copie du lab, importée sous un autre identifiant et démarrée à neuf, ret
 
 - La table de DHCP snooping est en mémoire vive. Elle est vide après un redémarrage des switches.
 - Les PC démarrent plus vite que les switches, donc leur première demande DHCP peut échouer. Il faut alors taper `ip dhcp` dans la console de PC1 et de PC3. Cela remplit aussi la table.
+- R1 (Dynamips) relit à chaque démarrage le `startup-config` de son dossier sur EVE-NG. Un `write memory` tapé dans R1 ne suffit donc pas : il faut aussi mettre à jour ce fichier et la config du `.unl`.
 - Après un arrêt du lab, attendre une à deux minutes avant de le relancer si des consoles étaient ouvertes. Sinon un PC peut refuser de démarrer (`Address already in use` dans son `wrapper.txt`), le port de sa console n'étant pas encore libéré.
 
 ## Limites
 
 - Une adresse MAC se copie. Port-security limite les branchements, mais n'authentifie personne : c'est le rôle de 802.1X.
-- La racine STP n'est pas fixée. SW1 est racine des VLAN 10 et 20 parce que son adresse MAC est la plus petite, pas par choix. Il reste à donner une priorité et à poser root guard.
+- Root guard est posé sur le seul lien entre les deux switches. Si on ajoute un troisième switch avec des liens redondants, il faudra revoir sa place : SW1 doit pouvoir devenir racine si SW2 tombe.
 - R1 laisse encore passer tout le trafic entre les VLAN. Les ACL viennent au Lab 4.
 - La console n'a pas de mot de passe et le serveur HTTP est actif. L'administration est traitée au Lab 4.

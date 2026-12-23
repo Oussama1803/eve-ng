@@ -130,7 +130,7 @@ Un seul lab tourne à la fois.
 |---|---|---|
 | 1 | Connectivité de base | réalisé |
 | 2 | VLAN et routage inter-VLAN | réalisé |
-| 3 | Sécurité de niveau 2 | réalisé, sauf racine STP |
+| 3 | Sécurité de niveau 2 | réalisé |
 | 4 | ACL et accès d'administration | prochain |
 | 5 | Pare-feu et DMZ | prévu |
 | 6 | OSPF authentifié et VPN IPsec | prévu |

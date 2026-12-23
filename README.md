@@ -8,7 +8,7 @@ Un réseau d'entreprise monté pas à pas dans EVE-NG Community : d'abord la com
 |---|---|---|
 | 1 | [Installation d'EVE-NG et connectivité de base](docs/guide.md) | réalisé, 19/12/2026 |
 | 2 | [VLAN, trunk 802.1Q, routage inter-VLAN](docs/lab2.md) | réalisé, 20/12/2026 |
-| 3 | [Sécurité de niveau 2 : VLAN natif, port-security, DHCP snooping, DAI, BPDU guard](docs/lab3-l2-security.md) | réalisé, 22/12/2026, sauf racine STP |
+| 3 | [Sécurité de niveau 2 : VLAN natif, port-security, DHCP snooping, DAI, BPDU guard, root guard](docs/lab3-l2-security.md) | réalisé, 23/12/2026 |
 | 4 | ACL, SSH, VLAN de gestion | prochain |
 | 5 | Pare-feu et DMZ | prévu |
 | 6 | OSPF authentifié, VPN IPsec | prévu |

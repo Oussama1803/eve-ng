@@ -16,3 +16,10 @@
 *.png binary
 *.pcap binary
 *.pcapng binary
+# Ces fichiers sont copies sur Linux ou EVE-NG : toujours des fins de ligne LF
+*.sh     text eol=lf
+*.py     text eol=lf
+*.conf   text eol=lf
+*.rules  text eol=lf
+*.json   text eol=lf
+*.unl    text eol=lf

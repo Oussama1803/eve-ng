@@ -1,0 +1,45 @@
+{
+  "lab": "Lab 6 : OSPF, BGP et VPN IPsec",
+  "consoles": {
+    "R1": 32769,
+    "EDGE": 32770,
+    "ISP": 32771,
+    "BR": 32772,
+    "PC1": 32773,
+    "PC-BR": 32775
+  },
+  "prepare": {
+    "R1": [
+      "enable",
+      "terminal length 0"
+    ],
+    "EDGE": [
+      "enable",
+      "terminal length 0"
+    ],
+    "ISP": [
+      "enable",
+      "terminal length 0"
+    ],
+    "BR": [
+      "enable",
+      "terminal length 0"
+    ]
+  },
+  "tests": [
+    {"source": "R1", "nom": "OSPF, R1 et EDGE voisins", "type": "autorise", "cmd": "show ip ospf neighbor", "attendu": "10\\.0\\.0\\.2 +\\d+ +FULL"},
+    {"source": "EDGE", "nom": "OSPF, EDGE et BR voisins dans le tunnel", "type": "autorise", "cmd": "show ip ospf neighbor", "attendu": "10\\.0\\.0\\.3 +\\d+ +FULL.*Tunnel0"},
+    {"source": "EDGE", "nom": "OSPF, route de l'agence inter-aire", "type": "autorise", "cmd": "show ip route ospf", "attendu": "O IA 192\\.168\\.110\\.0"},
+    {"source": "EDGE", "nom": "BGP, session etablie avec ISP", "type": "autorise", "cmd": "show ip bgp summary", "attendu": "203\\.0\\.113\\.1 +4 +64500 .* \\d+\\n"},
+    {"source": "BR", "nom": "BGP, session etablie avec ISP", "type": "autorise", "cmd": "show ip bgp summary", "attendu": "192\\.0\\.2\\.1 +4 +64500 .* \\d+\\n"},
+    {"source": "BR", "nom": "IKE, phase 1 etablie", "type": "autorise", "cmd": "show crypto isakmp sa", "attendu": "QM_IDLE"},
+    {"source": "BR", "nom": "IPsec, paquets chiffres et dechiffres", "type": "autorise", "cmd": "show crypto ipsec sa", "attendu": "encaps: [1-9][\\s\\S]*decaps: [1-9]"},
+    {"source": "PC-BR", "nom": "Agence vers serveur, ping", "type": "autorise", "cmd": "ping 192.168.20.12 -c 1", "attendu": "bytes from"},
+    {"source": "PC-BR", "nom": "Agence vers serveur, TCP 80", "type": "autorise", "cmd": "ping 192.168.20.12 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "PC-BR", "nom": "Agence vers serveur, TCP 22", "type": "bloque", "cmd": "ping 192.168.20.12 -P 6 -p 22 -c 1", "attendu": "prohibited", "temoin": "Agence vers serveur, TCP 80"},
+    {"source": "PC-BR", "nom": "Agence vers utilisateurs", "type": "bloque", "cmd": "ping 192.168.10.11 -c 2", "attendu": "prohibited", "temoin": "Agence vers serveur, ping"},
+    {"source": "PC1", "nom": "PC1 vers serveur, ping", "type": "autorise", "cmd": "ping 192.168.20.12 -c 1", "attendu": "bytes from"},
+    {"source": "ISP", "nom": "ISP voit les deux prefixes publics", "type": "autorise", "cmd": "show ip bgp", "attendu": "198\\.51\\.100\\.0/25[\\s\\S]*198\\.51\\.100\\.128/25"},
+    {"source": "ISP", "nom": "ISP ne voit pas les adresses privees", "type": "autorise", "cmd": "show ip route", "attendu": "(?s)^(?!.*(?:192\\.168\\.|10\\.255\\.)).*203\\.0\\.113\\.0/24"}
+  ]
+}

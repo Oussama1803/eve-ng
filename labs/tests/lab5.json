@@ -1,0 +1,48 @@
+{
+  "lab": "Lab 5 : pare-feu et DMZ",
+  "consoles": {
+    "PC1": 32772,
+    "PC2": 32773,
+    "GUEST": 32776,
+    "ADMIN": 32778,
+    "FW": 32779,
+    "WEB": 32781,
+    "EXT": 32782
+  },
+  "prepare": {
+    "ADMIN": [
+      "enable",
+      "terminal length 0"
+    ],
+    "FW": [
+      "enable",
+      "terminal length 0"
+    ],
+    "WEB": [
+      "enable",
+      "terminal length 0"
+    ]
+  },
+  "tests": [
+    {"source": "PC1", "nom": "PC1 vers EXT, TCP 80", "type": "autorise", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "PC1", "nom": "PC1 vers EXT, TCP 22", "type": "bloque", "cmd": "ping 198.51.100.66 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "PC1 vers EXT, TCP 80"},
+    {"source": "PC1", "nom": "PC1 vers EXT, UDP 53", "type": "autorise", "cmd": "ping 198.51.100.66 -P 17 -p 53 -c 1", "attendu": "bytes from|udp_seq=\\d+ ttl"},
+    {"source": "PC1", "nom": "PC1 vers WEB, TCP 80", "type": "autorise", "cmd": "ping 172.16.50.10 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "PC1", "nom": "PC1 vers WEB, TCP 22", "type": "bloque", "cmd": "ping 172.16.50.10 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "PC1 vers WEB, TCP 80"},
+    {"source": "PC2", "nom": "PC2 vers sa passerelle", "type": "autorise", "cmd": "ping 192.168.20.1 -c 1", "attendu": "bytes from"},
+    {"source": "PC2", "nom": "PC2 vers EXT, TCP 80", "type": "bloque", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "prohibited", "temoin": "PC2 vers sa passerelle"},
+    {"source": "GUEST", "nom": "GUEST vers EXT, TCP 80", "type": "autorise", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "GUEST", "nom": "GUEST vers WEB, TCP 80", "type": "bloque", "cmd": "ping 172.16.50.10 -P 6 -p 80 -c 1", "attendu": "prohibited", "temoin": "GUEST vers EXT, TCP 80"},
+    {"source": "GUEST", "nom": "GUEST vers PC2", "type": "bloque", "cmd": "ping 192.168.20.12 -c 3", "attendu": "prohibited", "temoin": "GUEST vers EXT, TCP 80"},
+    {"source": "ADMIN", "nom": "ADMIN vers FW, ping", "type": "autorise", "cmd": "ping 10.255.0.1 repeat 4", "attendu": "Success rate is (?:[5-9]\\d|100) percent"},
+    {"source": "ADMIN", "nom": "ADMIN vers WEB, ping", "type": "autorise", "cmd": "ping 172.16.50.10 repeat 4", "attendu": "Success rate is (?:[5-9]\\d|100) percent"},
+    {"source": "ADMIN", "nom": "ADMIN vers EXT, ping", "type": "bloque", "cmd": "ping 198.51.100.66 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "WEB", "nom": "WEB vers PC2", "type": "bloque", "cmd": "ping 192.168.20.12 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "WEB", "nom": "WEB vers Internet", "type": "bloque", "cmd": "ping 203.0.113.1 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "WEB", "nom": "WEB vers FW", "type": "bloque", "cmd": "ping 172.16.50.1 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "EXT", "nom": "EXT vers site public, TCP 80", "type": "autorise", "cmd": "ping 203.0.113.10 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "EXT", "nom": "EXT vers site public, TCP 22", "type": "bloque", "cmd": "ping 203.0.113.10 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "EXT vers site public, TCP 80"},
+    {"source": "EXT", "nom": "EXT vers FW, TCP 22", "type": "bloque", "cmd": "ping 203.0.113.2 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "EXT vers site public, TCP 80"},
+    {"source": "FW", "nom": "FW vers ISP, ping", "type": "autorise", "cmd": "ping 203.0.113.1 repeat 4", "attendu": "Success rate is (?:[5-9]\\d|100) percent"}
+  ]
+}

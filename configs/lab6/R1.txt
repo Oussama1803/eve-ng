@@ -1,0 +1,75 @@
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+no aaa new-model
+memory-size iomem 5
+ip cef
+!
+no ip domain lookup
+ip domain name lab.local
+ip ssh version 2
+!
+interface Loopback0
+ ip address 10.0.0.1 255.255.255.255
+!
+interface FastEthernet0/0
+ description VLAN 10 USERS, sans switch dans ce lab
+ mac-address 0200.0001.0001
+ ip address 192.168.10.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/1
+ description Transit vers EDGE
+ mac-address 0200.0001.0002
+ ip address 10.255.0.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 LabOnly-OSPF
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet1/0
+ description VLAN 20 SERVERS, sans switch dans ce lab
+ mac-address 0200.0001.0010
+ ip address 192.168.20.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+!
+router ospf 1
+ router-id 10.0.0.1
+ log-adjacency-changes detail
+ passive-interface default
+ no passive-interface FastEthernet0/1
+ network 10.0.0.1 0.0.0.0 area 0
+ network 10.255.0.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+!
+no ip http server
+no ip http secure-server
+!
+ip access-list standard ADMIN-ONLY
+ remark PC1 tient le role du poste d administration dans ce lab
+ permit 192.168.10.11
+ deny   any log
+!
+banner login #Acces reserve aux personnes autorisees. Les connexions sont enregistrees.#
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class ADMIN-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+end

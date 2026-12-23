@@ -1,0 +1,146 @@
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname EDGE
+!
+no aaa new-model
+memory-size iomem 5
+ip cef
+!
+no ip domain lookup
+ip domain name lab.local
+ip ssh version 2
+!
+interface Loopback0
+ ip address 10.0.0.2 255.255.255.255
+!
+crypto isakmp policy 10
+ encr aes 256
+ hash sha
+ authentication pre-share
+ group 5
+ lifetime 28800
+crypto isakmp key LabOnly-IKE address 192.0.2.2
+crypto isakmp keepalive 10 3
+!
+crypto ipsec transform-set TS-AES esp-aes 256 esp-sha-hmac
+ mode transport
+!
+crypto ipsec profile VPN-SITES
+ set transform-set TS-AES
+ set pfs group5
+!
+interface Tunnel0
+ description GRE protege par IPsec
+ bandwidth 10000
+ ip address 10.255.1.1 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ ip access-group DEPUIS-AGENCE in
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 LabOnly-OSPF
+ ip ospf network point-to-point
+ tunnel source FastEthernet0/1
+ tunnel destination 192.0.2.2
+ tunnel protection ipsec profile VPN-SITES
+!
+interface FastEthernet0/0
+ description Transit vers R1
+ mac-address 0200.0011.0000
+ ip address 10.255.0.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 LabOnly-OSPF
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/1
+ description WAN, vers ISP
+ mac-address 0200.0011.0001
+ ip address 203.0.113.2 255.255.255.0
+ ip access-group WAN-IN in
+ no ip redirects
+ no ip proxy-arp
+ no cdp enable
+ duplex auto
+ speed auto
+ no shutdown
+!
+router ospf 1
+ router-id 10.0.0.2
+ log-adjacency-changes detail
+ passive-interface default
+ no passive-interface FastEthernet0/0
+ no passive-interface Tunnel0
+ network 10.0.0.2 0.0.0.0 area 0
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.255.1.0 0.0.0.3 area 0
+!
+router bgp 64496
+ bgp router-id 10.0.0.2
+ bgp log-neighbor-changes
+ no synchronization
+ network 198.51.100.0 mask 255.255.255.128
+ neighbor 203.0.113.1 remote-as 64500
+ neighbor 203.0.113.1 description ISP
+ neighbor 203.0.113.1 password LabOnly-BGP
+ neighbor 203.0.113.1 ttl-security hops 1
+ neighbor 203.0.113.1 prefix-list DEPUIS-ISP in
+ neighbor 203.0.113.1 prefix-list VERS-ISP out
+ neighbor 203.0.113.1 maximum-prefix 20
+ no auto-summary
+!
+ip route 198.51.100.0 255.255.255.128 Null0
+!
+ip prefix-list VERS-ISP seq 5 permit 198.51.100.0/25
+ip prefix-list DEPUIS-ISP seq 5 deny 198.51.100.0/25 le 32
+ip prefix-list DEPUIS-ISP seq 10 deny 10.0.0.0/8 le 32
+ip prefix-list DEPUIS-ISP seq 15 deny 172.16.0.0/12 le 32
+ip prefix-list DEPUIS-ISP seq 20 deny 192.168.0.0/16 le 32
+ip prefix-list DEPUIS-ISP seq 22 deny 100.64.0.0/10 le 32
+ip prefix-list DEPUIS-ISP seq 25 deny 0.0.0.0/0
+ip prefix-list DEPUIS-ISP seq 30 permit 0.0.0.0/0 le 25
+!
+ip access-list extended WAN-IN
+ remark BGP avec l operateur, IKE et ESP avec l autre site, ping
+ permit tcp host 203.0.113.1 host 203.0.113.2 eq bgp
+ permit tcp host 203.0.113.1 eq bgp host 203.0.113.2
+ permit udp host 192.0.2.2 host 203.0.113.2 eq isakmp
+ permit esp host 192.0.2.2 host 203.0.113.2
+ permit icmp any host 203.0.113.2 echo
+ permit icmp any host 203.0.113.2 echo-reply
+ permit icmp any host 203.0.113.2 unreachable
+ permit icmp any host 203.0.113.2 time-exceeded
+ deny   ip any any log
+!
+ip access-list extended DEPUIS-AGENCE
+ remark L agence atteint les serveurs, pas les utilisateurs
+ permit ospf any any
+ permit tcp 192.168.110.0 0.0.0.255 192.168.20.0 0.0.0.255 eq www 443
+ permit icmp 192.168.110.0 0.0.0.255 192.168.20.0 0.0.0.255 echo
+ permit icmp 10.255.1.0 0.0.0.3 10.255.1.0 0.0.0.3
+ deny   ip any any log
+!
+no ip http server
+no ip http secure-server
+!
+ip access-list standard ADMIN-ONLY
+ remark PC1 tient le role du poste d administration dans ce lab
+ permit 192.168.10.11
+ deny   any log
+!
+banner login #Acces reserve aux personnes autorisees. Les connexions sont enregistrees.#
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class ADMIN-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+end

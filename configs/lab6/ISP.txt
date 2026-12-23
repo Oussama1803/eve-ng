@@ -1,0 +1,74 @@
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname ISP
+!
+no aaa new-model
+memory-size iomem 5
+ip cef
+!
+no ip domain lookup
+ip domain name lab.local
+ip ssh version 2
+!
+interface FastEthernet0/0
+ description Client siege
+ mac-address 0200.0022.0000
+ ip address 203.0.113.1 255.255.255.0
+ no cdp enable
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/1
+ description Client agence
+ mac-address 0200.0022.0001
+ ip address 192.0.2.1 255.255.255.0
+ no cdp enable
+ duplex auto
+ speed auto
+ no shutdown
+!
+router bgp 64500
+ bgp router-id 203.0.113.1
+ bgp log-neighbor-changes
+ no synchronization
+ network 192.0.2.0
+ network 203.0.113.0
+ neighbor 192.0.2.2 remote-as 64497
+ neighbor 192.0.2.2 description Agence
+ neighbor 192.0.2.2 password LabOnly-BGP
+ neighbor 192.0.2.2 ttl-security hops 1
+ neighbor 192.0.2.2 prefix-list AGENCE in
+ neighbor 203.0.113.2 remote-as 64496
+ neighbor 203.0.113.2 description Siege
+ neighbor 203.0.113.2 password LabOnly-BGP
+ neighbor 203.0.113.2 ttl-security hops 1
+ neighbor 203.0.113.2 prefix-list SIEGE in
+ no auto-summary
+!
+ip prefix-list SIEGE seq 5 permit 198.51.100.0/25
+ip prefix-list AGENCE seq 5 permit 198.51.100.128/25
+!
+no ip http server
+no ip http secure-server
+!
+ip access-list standard ADMIN-ONLY
+ remark PC1 tient le role du poste d administration dans ce lab
+ permit 192.168.10.11
+ deny   any log
+!
+banner login #Acces reserve aux personnes autorisees. Les connexions sont enregistrees.#
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class ADMIN-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+end

@@ -1,0 +1,141 @@
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+no aaa new-model
+memory-size iomem 5
+ip cef
+!
+no ip dhcp use vrf connected
+ip dhcp excluded-address 192.168.10.1 192.168.10.99
+ip dhcp excluded-address 192.168.30.1 192.168.30.99
+ip dhcp excluded-address 192.168.40.1 192.168.40.99
+!
+ip dhcp pool USERS
+   network 192.168.10.0 255.255.255.0
+   default-router 192.168.10.1
+!
+ip dhcp pool VOICE
+   network 192.168.30.0 255.255.255.0
+   default-router 192.168.30.1
+!
+ip dhcp pool GUEST
+   network 192.168.40.0 255.255.255.0
+   default-router 192.168.40.1
+!
+no ip domain lookup
+ip domain name lab.local
+!
+multilink bundle-name authenticated
+!
+archive
+ log config
+  hidekeys
+!
+ip ssh version 2
+!
+interface FastEthernet0/0
+ mac-address 0200.0001.0001
+ no ip address
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip access-group USERS-IN in
+!
+interface FastEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip access-group SERVERS-IN in
+!
+interface FastEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip access-group VOICE-IN in
+!
+interface FastEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0
+ ip access-group GUEST-IN in
+!
+interface FastEthernet0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+ ip access-group MGMT-IN in
+!
+interface FastEthernet0/1
+ description Transit vers FW
+ mac-address 0200.0001.0002
+ ip address 10.255.0.2 255.255.255.252
+ ip access-group TRANSIT-IN in
+ duplex auto
+ speed auto
+ no shutdown
+!
+ip forward-protocol nd
+ip route 0.0.0.0 0.0.0.0 10.255.0.1
+!
+no ip http server
+no ip http secure-server
+!
+ip access-list standard ADMIN-ONLY
+ permit 192.168.99.10
+ deny   any log
+!
+ip access-list extended GUEST-IN
+ remark Internet seulement : ni reseau interne, ni transit, ni DMZ
+ permit udp any eq bootpc any eq bootps
+ permit icmp 192.168.40.0 0.0.0.255 host 192.168.40.1 echo
+ deny   ip any 192.168.0.0 0.0.255.255 log
+ deny   ip any 10.255.0.0 0.0.0.3 log
+ deny   ip any 172.16.50.0 0.0.0.255 log
+ permit ip 192.168.40.0 0.0.0.255 any
+ip access-list extended MGMT-IN
+ permit tcp host 192.168.99.10 host 192.168.99.1 eq 22
+ permit icmp 192.168.99.0 0.0.0.255 host 192.168.99.1 echo
+ permit tcp host 192.168.99.10 host 10.255.0.1 eq 22
+ permit icmp host 192.168.99.10 host 10.255.0.1 echo
+ permit tcp host 192.168.99.10 172.16.50.0 0.0.0.255 eq 22
+ permit icmp host 192.168.99.10 172.16.50.0 0.0.0.255 echo
+ deny   ip any any log
+ip access-list extended SERVERS-IN
+ remark Les serveurs repondent au web, ils n ouvrent aucune connexion
+ permit icmp 192.168.20.0 0.0.0.255 host 192.168.20.1 echo
+ permit tcp 192.168.20.0 0.0.0.255 eq www 443 192.168.10.0 0.0.0.255 established
+ deny   ip any any log
+ip access-list extended TRANSIT-IN
+ remark Une adresse interne ne peut pas arriver par le transit
+ deny   ip 192.168.0.0 0.0.255.255 any log
+ permit ip any any
+ip access-list extended USERS-IN
+ remark DHCP, ping de la passerelle, web vers les serveurs
+ permit udp any eq bootpc any eq bootps
+ permit icmp 192.168.10.0 0.0.0.255 host 192.168.10.1 echo
+ permit tcp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 eq www 443
+ deny   ip any 192.168.0.0 0.0.255.255 log
+ permit ip 192.168.10.0 0.0.0.255 any
+ip access-list extended VOICE-IN
+ permit udp any eq bootpc any eq bootps
+ permit icmp 192.168.30.0 0.0.0.255 host 192.168.30.1 echo
+ deny   ip any any log
+!
+control-plane
+!
+line con 0
+line aux 0
+line vty 0 4
+ access-class ADMIN-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+end

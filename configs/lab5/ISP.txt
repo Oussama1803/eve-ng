@@ -1,0 +1,38 @@
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname ISP
+!
+no aaa new-model
+memory-size iomem 5
+ip cef
+no ip domain lookup
+!
+interface FastEthernet0/0
+ description Vers l entreprise
+ mac-address 0200.0022.0000
+ ip address 203.0.113.1 255.255.255.0
+ duplex auto
+ speed auto
+ no cdp enable
+ no shutdown
+!
+interface FastEthernet0/1
+ description Vers le client externe
+ mac-address 0200.0022.0001
+ ip address 198.51.100.1 255.255.255.0
+ duplex auto
+ speed auto
+ no cdp enable
+ no shutdown
+!
+no ip http server
+no ip http secure-server
+!
+line con 0
+line aux 0
+line vty 0 4
+ login
+!
+end

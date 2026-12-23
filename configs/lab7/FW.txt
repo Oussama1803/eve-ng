@@ -1,0 +1,195 @@
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname FW
+!
+no aaa new-model
+memory-size iomem 5
+no ip cef
+!
+no ip domain lookup
+ip domain name lab.local
+ip ssh version 2
+!
+parameter-map type inspect LIMITES
+ audit-trail on
+ max-incomplete high 200
+ max-incomplete low 150
+ one-minute high 200
+ one-minute low 150
+ tcp idle-time 1800
+!
+class-map type inspect match-any SVC-INTERNET
+ match protocol http
+ match protocol https
+ match protocol dns
+ match protocol icmp
+class-map type inspect match-any SVC-WEB
+ match protocol http
+ match protocol https
+class-map type inspect match-all LAN-VERS-WAN
+ match access-group name LAN-CLIENTS
+ match class-map SVC-INTERNET
+class-map type inspect match-all USERS-VERS-DMZ
+ match access-group name USERS-DMZ
+ match class-map SVC-WEB
+class-map type inspect match-all ADMIN-VERS-DMZ
+ match access-group name ADMIN-DMZ
+class-map type inspect match-all WAN-VERS-WEB
+ match access-group name WAN-WEB
+ match class-map SVC-WEB
+class-map type inspect match-any ADMIN-VERS-FW
+ match access-group name ADMIN-FW
+class-map type inspect match-any FW-SORTIE
+ match access-group name FW-ICMP
+ match access-group name FW-SOC
+!
+policy-map type inspect PM-LAN-WAN
+ class type inspect LAN-VERS-WAN
+  inspect LIMITES
+ class class-default
+  drop log
+policy-map type inspect PM-LAN-DMZ
+ class type inspect USERS-VERS-DMZ
+  inspect LIMITES
+ class type inspect ADMIN-VERS-DMZ
+  inspect LIMITES
+ class class-default
+  drop log
+policy-map type inspect PM-WAN-DMZ
+ class type inspect WAN-VERS-WEB
+  inspect LIMITES
+ class class-default
+  drop log
+policy-map type inspect PM-LAN-SELF
+ class type inspect ADMIN-VERS-FW
+  inspect LIMITES
+ class class-default
+  drop log
+policy-map type inspect PM-SELF
+ class type inspect FW-SORTIE
+  inspect LIMITES
+ class class-default
+  drop log
+policy-map type inspect PM-REFUS
+ class class-default
+  drop log
+!
+zone security LAN
+zone security DMZ
+zone security WAN
+zone-pair security LAN-WAN source LAN destination WAN
+ service-policy type inspect PM-LAN-WAN
+zone-pair security LAN-DMZ source LAN destination DMZ
+ service-policy type inspect PM-LAN-DMZ
+zone-pair security WAN-DMZ source WAN destination DMZ
+ service-policy type inspect PM-WAN-DMZ
+zone-pair security WAN-LAN source WAN destination LAN
+ service-policy type inspect PM-REFUS
+zone-pair security DMZ-LAN source DMZ destination LAN
+ service-policy type inspect PM-REFUS
+zone-pair security DMZ-WAN source DMZ destination WAN
+ service-policy type inspect PM-REFUS
+zone-pair security LAN-SELF source LAN destination self
+ service-policy type inspect PM-LAN-SELF
+zone-pair security WAN-SELF source WAN destination self
+ service-policy type inspect PM-REFUS
+zone-pair security DMZ-SELF source DMZ destination self
+ service-policy type inspect PM-REFUS
+zone-pair security SELF-WAN source self destination WAN
+ service-policy type inspect PM-SELF
+zone-pair security SELF-LAN source self destination LAN
+ service-policy type inspect PM-SELF
+zone-pair security SELF-DMZ source self destination DMZ
+ service-policy type inspect PM-SELF
+!
+interface FastEthernet0/0
+ description LAN, transit vers R1
+ mac-address 0200.0011.0000
+ ip address 10.255.0.1 255.255.255.252
+ ip nat inside
+ zone-member security LAN
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/1
+ description WAN, vers ISP
+ mac-address 0200.0011.0001
+ ip address 203.0.113.2 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ zone-member security WAN
+ duplex auto
+ speed auto
+ no cdp enable
+ no shutdown
+!
+interface FastEthernet1/0
+ description DMZ
+ mac-address 0200.0011.0010
+ ip address 172.16.50.1 255.255.255.0
+ no ip redirects
+ no ip proxy-arp
+ ip nat inside
+ zone-member security DMZ
+ duplex auto
+ speed auto
+ no cdp enable
+ no shutdown
+!
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+ip route 192.168.0.0 255.255.0.0 10.255.0.2
+no ip http server
+no ip http secure-server
+ip nat inside source list NAT-CLIENTS interface FastEthernet0/1 overload
+ip nat inside source static tcp 172.16.50.10 80 203.0.113.10 80 extendable
+ip nat inside source static tcp 172.16.50.10 443 203.0.113.10 443 extendable
+!
+ip access-list standard ADMIN-ONLY
+ permit 192.168.99.10
+ deny   any log
+ip access-list extended NAT-CLIENTS
+ permit ip 192.168.10.0 0.0.0.255 any
+ permit ip 192.168.40.0 0.0.0.255 any
+ip access-list extended LAN-CLIENTS
+ permit ip 192.168.10.0 0.0.0.255 any
+ permit ip 192.168.40.0 0.0.0.255 any
+ip access-list extended USERS-DMZ
+ permit ip 192.168.10.0 0.0.0.255 host 172.16.50.10
+ip access-list extended ADMIN-DMZ
+ permit icmp host 192.168.99.10 172.16.50.0 0.0.0.255 echo
+ permit tcp host 192.168.99.10 172.16.50.0 0.0.0.255 eq 22
+ip access-list extended WAN-WEB
+ permit tcp any host 172.16.50.10
+ip access-list extended ADMIN-FW
+ permit tcp host 192.168.99.10 host 10.255.0.1 eq 22
+ permit icmp host 192.168.99.10 host 10.255.0.1 echo
+ip access-list extended FW-ICMP
+ permit icmp any any
+ip access-list extended FW-SOC
+ remark Journaux et heure vers le poste SOC
+ permit udp host 10.255.0.1 host 192.168.99.20 eq syslog
+ permit udp host 10.255.0.1 host 192.168.99.20 eq ntp
+!
+logging 192.168.99.20
+logging source-interface FastEthernet0/0
+logging trap informational
+ntp source FastEthernet0/0
+ntp server 192.168.99.20
+!
+banner login #Acces reserve aux personnes autorisees. Les connexions sont enregistrees.#
+!
+line con 0
+line aux 0
+line vty 0 4
+ access-class ADMIN-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+end

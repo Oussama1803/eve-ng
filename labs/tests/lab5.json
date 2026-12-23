@@ -24,6 +24,7 @@
     ]
   },
   "tests": [
+    {"source": "PC1", "nom": "PC1 vers EXT, ping", "type": "autorise", "cmd": "ping 198.51.100.66 -c 3", "attendu": "icmp_seq=1 ttl"},
     {"source": "PC1", "nom": "PC1 vers EXT, TCP 80", "type": "autorise", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
     {"source": "PC1", "nom": "PC1 vers EXT, TCP 22", "type": "bloque", "cmd": "ping 198.51.100.66 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "PC1 vers EXT, TCP 80"},
     {"source": "PC1", "nom": "PC1 vers EXT, UDP 53", "type": "autorise", "cmd": "ping 198.51.100.66 -P 17 -p 53 -c 1", "attendu": "bytes from|udp_seq=\\d+ ttl"},

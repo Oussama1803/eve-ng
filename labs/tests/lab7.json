@@ -1,0 +1,72 @@
+{
+  "lab": "Lab 7 : poste SOC, flux du Lab 5 et supervision",
+  "consoles": {
+    "PC1": 32772,
+    "PC2": 32773,
+    "GUEST": 32776,
+    "ADMIN": 32778,
+    "FW": 32779,
+    "WEB": 32781,
+    "EXT": 32782,
+    "SOC": 32783,
+    "SW1": 32769,
+    "SW2": 32770,
+    "R1": 32771
+  },
+  "prepare": {
+    "ADMIN": [
+      "enable",
+      "terminal length 0"
+    ],
+    "FW": [
+      "enable",
+      "terminal length 0"
+    ],
+    "WEB": [
+      "enable",
+      "terminal length 0"
+    ],
+    "SW1": [
+      "enable",
+      "terminal length 0"
+    ],
+    "SW2": [
+      "enable",
+      "terminal length 0"
+    ],
+    "R1": [
+      "enable",
+      "terminal length 0"
+    ]
+  },
+  "tests": [
+    {"source": "PC1", "nom": "PC1 vers EXT, ping", "type": "autorise", "cmd": "ping 198.51.100.66 -c 3", "attendu": "icmp_seq=1 ttl"},
+    {"source": "PC1", "nom": "PC1 vers EXT, TCP 80", "type": "autorise", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "PC1", "nom": "PC1 vers EXT, TCP 22", "type": "bloque", "cmd": "ping 198.51.100.66 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "PC1 vers EXT, TCP 80"},
+    {"source": "PC1", "nom": "PC1 vers EXT, UDP 53", "type": "autorise", "cmd": "ping 198.51.100.66 -P 17 -p 53 -c 1", "attendu": "bytes from|udp_seq=\\d+ ttl"},
+    {"source": "PC1", "nom": "PC1 vers WEB, TCP 80", "type": "autorise", "cmd": "ping 172.16.50.10 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "PC1", "nom": "PC1 vers WEB, TCP 22", "type": "bloque", "cmd": "ping 172.16.50.10 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "PC1 vers WEB, TCP 80"},
+    {"source": "PC2", "nom": "PC2 vers sa passerelle", "type": "autorise", "cmd": "ping 192.168.20.1 -c 1", "attendu": "bytes from"},
+    {"source": "PC2", "nom": "PC2 vers EXT, TCP 80", "type": "bloque", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "prohibited", "temoin": "PC2 vers sa passerelle"},
+    {"source": "GUEST", "nom": "GUEST vers EXT, TCP 80", "type": "autorise", "cmd": "ping 198.51.100.66 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "GUEST", "nom": "GUEST vers WEB, TCP 80", "type": "bloque", "cmd": "ping 172.16.50.10 -P 6 -p 80 -c 1", "attendu": "prohibited", "temoin": "GUEST vers EXT, TCP 80"},
+    {"source": "GUEST", "nom": "GUEST vers PC2", "type": "bloque", "cmd": "ping 192.168.20.12 -c 3", "attendu": "prohibited", "temoin": "GUEST vers EXT, TCP 80"},
+    {"source": "ADMIN", "nom": "ADMIN vers FW, ping", "type": "autorise", "cmd": "ping 10.255.0.1 repeat 4", "attendu": "Success rate is (?:[5-9]\\d|100) percent"},
+    {"source": "ADMIN", "nom": "ADMIN vers WEB, ping", "type": "autorise", "cmd": "ping 172.16.50.10 repeat 4", "attendu": "Success rate is (?:[5-9]\\d|100) percent"},
+    {"source": "ADMIN", "nom": "ADMIN vers EXT, ping", "type": "bloque", "cmd": "ping 198.51.100.66 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "WEB", "nom": "WEB vers PC2", "type": "bloque", "cmd": "ping 192.168.20.12 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "WEB", "nom": "WEB vers Internet", "type": "bloque", "cmd": "ping 203.0.113.1 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "WEB", "nom": "WEB vers FW", "type": "bloque", "cmd": "ping 172.16.50.1 repeat 2", "attendu": "Success rate is 0 percent", "temoin": "ADMIN vers WEB, ping"},
+    {"source": "EXT", "nom": "EXT vers site public, TCP 80", "type": "autorise", "cmd": "ping 203.0.113.10 -P 6 -p 80 -c 1", "attendu": "Connect +\\d+@\\S+ seq=\\d+ ttl"},
+    {"source": "EXT", "nom": "EXT vers site public, TCP 22", "type": "bloque", "cmd": "ping 203.0.113.10 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "EXT vers site public, TCP 80"},
+    {"source": "EXT", "nom": "EXT vers FW, TCP 22", "type": "bloque", "cmd": "ping 203.0.113.2 -P 6 -p 22 -c 1", "attendu": "timeout|prohibited", "temoin": "EXT vers site public, TCP 80"},
+    {"source": "FW", "nom": "FW vers ISP, ping", "type": "autorise", "cmd": "ping 203.0.113.1 repeat 4", "attendu": "Success rate is (?:[5-9]\\d|100) percent"},
+    {"source": "SOC", "nom": "SOC, services actifs", "type": "autorise", "cmd": "systemctl is-active suricata rsyslog chrony nftables | sort | uniq -c", "attendu": "4 active"},
+    {"source": "SOC", "nom": "SOC, journaux recus des quatre equipements", "type": "autorise", "cmd": "ls /var/log/equipements | tr '\\n' ' '", "attendu": "10\\.255\\.0\\.1\\.log 192\\.168\\.99\\.1\\.log 192\\.168\\.99\\.11\\.log 192\\.168\\.99\\.12\\.log"},
+    {"source": "SOC", "nom": "SOC, trafic copie visible", "type": "autorise", "cmd": "tail -200 /var/log/suricata/eve.json | grep -c src_ip", "attendu": "(?m)^[1-9]\\d*$"},
+    {"source": "SW1", "nom": "SW1, serveur NTP joint", "type": "autorise", "cmd": "show ntp associations", "attendu": "192\\.168\\.99\\.20 +127\\S+ +8 +\\S+ +\\d+ +[1-9]"},
+    {"source": "SW2", "nom": "SW2, serveur NTP joint", "type": "autorise", "cmd": "show ntp associations", "attendu": "192\\.168\\.99\\.20 +127\\S+ +8 +\\S+ +\\d+ +[1-9]"},
+    {"source": "R1", "nom": "R1, heure synchronisee", "type": "autorise", "cmd": "show ntp status", "attendu": "Clock is synchronized"},
+    {"source": "FW", "nom": "FW, heure synchronisee", "type": "autorise", "cmd": "show ntp status", "attendu": "Clock is synchronized"}
+  ]
+}

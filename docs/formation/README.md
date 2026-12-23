@@ -11,6 +11,7 @@ Un parcours des bases au niveau ingénieur. Chaque chapitre suit le même ordre 
 | 5 | [DHCP, DNS, NAT](05-services.md) | Labs 3, 4 et 5 |
 | 6 | [ACL, pare-feu, VPN](06-securite.md) | Labs 4, 5 et 6 |
 | 7 | [Méthode de dépannage](07-depannage.md) | pannes réelles du projet |
+| 8 | [SOC : surveiller le réseau](08-soc.md) | Lab 7 |
 
 Ensuite : [comparatif Cisco / Huawei VRP](../huawei/cisco-vrp.md), [certifications Huawei](../huawei/certifications.md), [questions d'entretien](../entretien/questions.md) et [scénarios](../entretien/scenarios.md).
 

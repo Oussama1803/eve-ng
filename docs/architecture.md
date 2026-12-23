@@ -5,8 +5,8 @@ Le projet construit, lab après lab, un réseau d'entreprise découpé en quatre
 | Zone | Contenu | État |
 |---|---|---|
 | Interne | SW1, SW2, R1, VLAN 10 USERS et 20 SERVERS | réalisé (Lab 2), durci au niveau 2 (Lab 3) |
-| Interne | VLAN 30 VOICE et 40 GUEST | prévu (Lab 4) |
-| Gestion | VLAN 99, poste d'administration, SSH | prévu (Lab 4) |
+| Interne | VLAN 30 VOICE et 40 GUEST | réalisé (Lab 4) |
+| Gestion | VLAN 99, poste d'administration, SSH | réalisé (Lab 4) |
 | DMZ | serveur web public | prévu (Lab 5) |
 | Externe | Internet simulé, client externe et attaquant (Kali) | prévu (Lab 5) |
 
@@ -57,9 +57,9 @@ graph TD
   SW2 --- SW1
   SW1 --- V10
   SW1 --- V20
-  SW1 -.- V30
-  SW1 -.- V40
-  SW2 -.- ADM
+  SW1 --- V30
+  SW1 --- V40
+  SW2 --- ADM
 ```
 
 Les VLAN 10 et 20 existent sur les deux switches. Le schéma ne les montre qu'une fois.
@@ -74,7 +74,7 @@ Les VLAN 10 et 20 existent sur les deux switches. Le schéma ne les montre qu'un
 | Accès aux équipements | VLAN 99, ACL sur les lignes vty, SSH | adresse source et compte local |
 | Entre machines d'un même VLAN | port-security, DHCP snooping, DAI sur les switches | niveau 2 |
 
-Un VLAN seul ne suffit pas à protéger : dès que R1 route entre deux VLAN, tout passe tant qu'aucune ACL ne filtre. C'est encore le cas à la fin du Lab 3 : les protections de niveau 2 agissent à l'intérieur d'un VLAN, pas entre les VLAN.
+Un VLAN seul ne suffit pas à protéger : dès que R1 route entre deux VLAN, tout passe tant qu'aucune ACL ne filtre. C'était le cas à la fin du Lab 3. Depuis le Lab 4, une ACL filtre l'entrée de chaque VLAN sur R1.
 
 ## Flux attendus
 
@@ -90,7 +90,7 @@ Un VLAN seul ne suffit pas à protéger : dès que R1 route entre deux VLAN, tou
 | 8 | VLAN 10 | Internet simulé | TCP 80, 443 | R1, FW, ISP | FW, LAN | autorisé, avec NAT |
 | 9 | Site distant | VLAN 20 | IPsec | tunnel | R1, crypto map | autorisé (Lab 6) |
 
-Aucun de ces contrôles n'est en place aujourd'hui : le Lab 3 a sécurisé le niveau 2, le filtrage commence au Lab 4. Chaque lab devra montrer un test autorisé et un test bloqué.
+Les flux 3, 4, 5 (sauf vers le pare-feu) et 6 sont en place depuis le Lab 4. Les autres attendent les Labs 5 et 6. Chaque lab devra montrer un test autorisé et un test bloqué.
 
 ## Choix de conception
 
@@ -118,7 +118,7 @@ La VM a 4 vCPU et 8 Go de RAM. Avec le Lab 2 démarré, il restait environ 4,7 G
 |---|---|---|---|
 | 2 | SW1, SW2, R1, 4 VPCS | environ 2,3 Go | déclaré : 2 x 1 Go et 256 Mo |
 | 3 | les mêmes que le Lab 2 | environ 2,3 Go | réalisé sans Kali |
-| 4 | Lab 2, poste d'administration, 2 VPCS | environ 3 Go | |
+| 4 | Lab 3, poste d'administration, 2 VPCS | environ 2,6 Go | réalisé |
 | 5 | Lab 4, OPNsense, ISP, serveur web, Kali | environ 6,5 Go | juste : réduire Kali ou n'utiliser qu'un switch |
 | 6 | R1, ISP, routeur distant, 2 VPCS | environ 1 Go | sans les switches |
 
@@ -131,8 +131,8 @@ Un seul lab tourne à la fois.
 | 1 | Connectivité de base | réalisé |
 | 2 | VLAN et routage inter-VLAN | réalisé |
 | 3 | Sécurité de niveau 2 | réalisé |
-| 4 | ACL et accès d'administration | prochain |
-| 5 | Pare-feu et DMZ | prévu |
+| 4 | ACL et accès d'administration | réalisé |
+| 5 | Pare-feu et DMZ | prochain |
 | 6 | OSPF authentifié et VPN IPsec | prévu |
 | 7 | IDS/IPS avec Suricata | optionnel |
 | 8 | Audit et automatisation | prévu |

@@ -1,0 +1,169 @@
+! SW1, Lab 4 : VLAN 30, 40 et 99, SSH depuis ADMIN seulement.
+! Issu de show running-config. A coller apres "enable" puis "configure terminal".
+! Bannieres IOSv retirees. Les adresses MAC sticky sont celles des VPCS du lab.
+! Absents, a creer a la main : la cle RSA et le compte (voir docs/lab4-acl-ssh.md).
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname SW1
+!
+boot-start-marker
+boot-end-marker
+!
+no aaa new-model
+!
+vtp mode transparent
+no ip routing
+ip arp inspection vlan 10,20,30,40,99
+ip arp inspection filter SERVERS vlan  20
+!
+ip dhcp snooping vlan 10,20,30,40
+no ip dhcp snooping information option
+ip dhcp snooping
+no ip domain-lookup
+ip domain-name lab.local
+no ip cef
+no ipv6 cef
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+spanning-tree vlan 10,20,30,40,99 priority 8192
+!
+vlan 10
+ name USERS
+!
+vlan 20
+ name SERVERS
+!
+vlan 30
+ name VOICE
+!
+vlan 40
+ name GUEST
+!
+vlan 99
+ name MGMT
+!
+vlan 998
+ name PARKING
+!
+vlan 999
+ name NATIVE
+!
+interface GigabitEthernet0/0
+ switchport trunk allowed vlan 10,20,30,40,99
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ switchport nonegotiate
+ ip arp inspection trust
+ negotiation auto
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6804
+ switchport port-security
+ negotiation auto
+ no cdp enable
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet0/2
+ switchport access vlan 20
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6805
+ switchport port-security
+ negotiation auto
+ no cdp enable
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet0/3
+ description GUEST
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6808
+ switchport port-security
+ negotiation auto
+ no cdp enable
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/0
+ description VOICE
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6809
+ switchport port-security
+ negotiation auto
+ no cdp enable
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/1
+ switchport access vlan 998
+ switchport mode access
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet1/2
+ switchport access vlan 998
+ switchport mode access
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet1/3
+ switchport access vlan 998
+ switchport mode access
+ shutdown
+ negotiation auto
+!
+interface Vlan99
+ description Gestion
+ ip address 192.168.99.11 255.255.255.0
+!
+ip default-gateway 192.168.99.1
+ip forward-protocol nd
+!
+no ip http server
+!
+ip ssh version 2
+ip ssh server algorithm encryption aes256-ctr aes192-ctr aes128-ctr aes256-cbc
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+ip access-list standard ADMIN-ONLY
+ permit 192.168.99.10
+ deny   any log
+!
+arp access-list SERVERS
+ permit ip host 192.168.20.12 mac host 0050.7966.6805
+!
+control-plane
+!
+line con 0
+line aux 0
+line vty 0 4
+ access-class ADMIN-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+line vty 5 15
+ access-class ADMIN-ONLY in
+ login local
+ transport input ssh
+!
+end

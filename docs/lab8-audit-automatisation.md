@@ -19,8 +19,7 @@ Dans la première version du Lab 6 : aucune restriction d'adresse sur les lignes
 
 Il reste, volontairement :
 
-- ni serveur syslog ni NTP : aucun serveur n'existe dans le lab ;
-- pas de bannière au Lab 5.
+- ni serveur syslog ni NTP aux Labs 5 et 6, et pas de bannière au Lab 5. Le Lab 7 ajoute les trois.
 
 ### Exceptions
 
@@ -28,6 +27,7 @@ Un outil d'audit se trompe. Chaque exception est écrite dans le script avec sa 
 
 - NetGuard cherche DTP sur les interfaces de **routeur**, qui n'en ont pas.
 - Il ne distingue pas les types ICMP et croit certaines règles inutiles.
+- Le port SPAN de SW2 n'accueille aucun poste.
 - ISP, WEB et ADMIN simulent des éléments hors du périmètre.
 
 ## 2. Rejouer les tests
@@ -50,6 +50,7 @@ Un flux autorisé a droit à trois essais, à cause du premier paquet perdu pend
 | Lab | Démarrage | Résultat |
 |---|---|---|
 | 6 | après une remise à zéro complète | 14 conformes sur 14 |
+| 7 | après une remise à zéro complète | 28 conformes sur 28, une fois les horloges synchronisées |
 | 5 | après un redémarrage | 19 sur 20, puis 20 sur 20 deux fois après correction du test |
 
 L'écart du Lab 5 venait du test, pas du réseau. GUEST vers PC2 était bien bloqué, mais sans le message ICMP attendu. `show ip icmp rate-limit` montre que R1 en avait retenu un : IOS envoie au plus un « unreachable » toutes les 500 ms, et le test précédent venait d'en recevoir un. Le test envoie maintenant trois pings.

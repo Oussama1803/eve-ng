@@ -7,6 +7,7 @@ Le projet construit, lab après lab, un réseau d'entreprise découpé en quatre
 | Interne | SW1, SW2, R1, VLAN 10 USERS et 20 SERVERS | réalisé (Lab 2), durci au niveau 2 (Lab 3) |
 | Interne | VLAN 30 VOICE et 40 GUEST | réalisé (Lab 4) |
 | Gestion | VLAN 99, poste d'administration, SSH | réalisé (Lab 4) |
+| Gestion | poste SOC, copie du trunk de R1 | réalisé (Lab 7) |
 | DMZ | serveur web public | réalisé (Lab 5) |
 | Externe | Internet simulé, client externe | réalisé (Lab 5) |
 
@@ -120,6 +121,7 @@ La VM a 4 vCPU et 8 Go de RAM. Avec le Lab 2 démarré, il restait environ 4,7 G
 | 3 | les mêmes que le Lab 2 | environ 2,3 Go | réalisé sans Kali |
 | 4 | Lab 3, poste d'administration, 2 VPCS | environ 2,6 Go | réalisé |
 | 5 | Lab 4, FW, ISP, WEB en c3725, 1 VPCS | environ 3,4 Go | réalisé, environ 5 Go restaient libres |
+| 7 | Lab 5 et le poste SOC | environ 4,9 Go | réalisé |
 | 6 | R1, EDGE, ISP, BR en c3725, 3 VPCS | environ 1 Go | réalisé, sans les switches |
 
 Un seul lab tourne à la fois.
@@ -134,7 +136,7 @@ Un seul lab tourne à la fois.
 | 4 | ACL et accès d'administration | réalisé |
 | 5 | Pare-feu et DMZ | réalisé |
 | 6 | OSPF, BGP et VPN IPsec | réalisé |
-| 7 | IDS/IPS avec Suricata | optionnel |
+| 7 | Poste SOC : Suricata, journaux, NTP | réalisé |
 | 8 | Audit et automatisation | réalisé |
 
 Les équivalents Huawei VRP sont dans [huawei/cisco-vrp.md](huawei/cisco-vrp.md). Ils ne sont pas exécutés, faute d'image Huawei.

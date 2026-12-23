@@ -41,6 +41,8 @@ Depuis le Lab 3, R1 distribue les adresses du VLAN 10 par DHCP, de 192.168.10.10
 | PC2 | eth0 | 20 | 192.168.20.12 | 255.255.255.0 | 192.168.20.1 | serveur | réalisé |
 | PC4 | eth0 | 20 | 192.168.20.14 | 255.255.255.0 | 192.168.20.1 | serveur | réalisé |
 | Admin | eth0 | 99 | 192.168.99.10 | 255.255.255.0 | 192.168.99.1 | administration | réalisé |
+| SOC (Lab 7) | mgmt | 99 | 192.168.99.20 | 255.255.255.0 | 192.168.99.1 | IDS, journaux, NTP | réalisé |
+| SOC (Lab 7) | miroir | | aucune | | | reçoit la copie du trunk | réalisé |
 | SW1 | Vlan99 | 99 | 192.168.99.11 | 255.255.255.0 | 192.168.99.1 | gestion | réalisé |
 | SW2 | Vlan99 | 99 | 192.168.99.12 | 255.255.255.0 | 192.168.99.1 | gestion | réalisé |
 | FW | LAN | | 10.255.0.1 | 255.255.255.252 | | transit vers R1 | réalisé |
@@ -83,5 +85,7 @@ Préfixes annoncés en BGP : 198.51.100.0/25 par le siège, 198.51.100.128/25 pa
 | SW2 | Gi0/2 | access | 10 | PC3 | réalisé |
 | SW2 | Gi0/3 | access | 20 | PC4 | réalisé |
 | SW2 | Gi1/0 | access | 99 | poste d'administration | réalisé |
+| SW2 | Gi1/1 | access | 99 | SOC, gestion | réalisé, Lab 7 |
+| SW2 | Gi1/2 | destination SPAN | | SOC, copie de Gi0/1 | réalisé, Lab 7 |
 
 Depuis le Lab 3, tous les ports sans équipement sont éteints et placés dans le VLAN 998, y compris ceux marqués « prévu ». Pour en utiliser un, il faut le changer de VLAN puis faire `no shutdown`. Un nouveau VLAN doit aussi être ajouté aux trunks avec `switchport trunk allowed vlan add`.

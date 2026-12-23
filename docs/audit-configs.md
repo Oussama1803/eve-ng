@@ -25,6 +25,10 @@ Généré par `scripts/audit/audit_configs.py` avec NetGuard. Ne pas modifier à
 | lab6 | EDGE | 10 | 2 | 0 |
 | lab6 | ISP | 9 | 0 | 0 |
 | lab6 | R1 | 10 | 2 | 0 |
+| lab7 | FW | 11 | 0 | 0 |
+| lab7 | R1 | 11 | 0 | 0 |
+| lab7 | SW1 | 17 | 0 | 0 |
+| lab7 | SW2 | 15 | 0 | 0 |
 
 ## Exceptions appliquées
 
@@ -35,21 +39,10 @@ Généré par `scripts/audit/audit_configs.py` avec NetGuard. Ne pas modifier à
 - R1 : TRANSIT-IN ne fait que l'anti-usurpation, le filtrage est fait par FW.
 - WEB : simule un serveur, pas un equipement reseau.
 - BR, EDGE : faux positif : NetGuard ne distingue pas les types ICMP.
+- SW2 : port de destination SPAN : il ne recoit qu'une copie du trafic, aucun poste.
 
 ## Écarts restants des deux derniers labs
 
-- lab5 FW, MEDIUM, LOG-01 : Remote syslog configured
-- lab5 FW, LOW, MGMT-05 : Legal warning banner
-- lab5 FW, LOW, LOG-02 : NTP time source configured
-- lab5 R1, MEDIUM, LOG-01 : Remote syslog configured
-- lab5 R1, LOW, MGMT-05 : Legal warning banner
-- lab5 R1, LOW, LOG-02 : NTP time source configured
-- lab5 SW1, MEDIUM, LOG-01 : Remote syslog configured
-- lab5 SW1, LOW, MGMT-05 : Legal warning banner
-- lab5 SW1, LOW, LOG-02 : NTP time source configured
-- lab5 SW2, MEDIUM, LOG-01 : Remote syslog configured
-- lab5 SW2, LOW, MGMT-05 : Legal warning banner
-- lab5 SW2, LOW, LOG-02 : NTP time source configured
 - lab6 BR, MEDIUM, LOG-01 : Remote syslog configured
 - lab6 BR, LOW, LOG-02 : NTP time source configured
 - lab6 EDGE, MEDIUM, LOG-01 : Remote syslog configured

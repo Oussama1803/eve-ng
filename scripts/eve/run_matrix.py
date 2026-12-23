@@ -21,7 +21,7 @@ import sys
 import threading
 import time
 
-PROMPT = re.compile(rb"[\w.-]+(?:\([\w-]+\))?[#>] ?$")
+PROMPT = re.compile(rb"[\w.~:@/-]+(?:\([\w-]+\))?[#>] ?$")
 
 
 class Console:
@@ -41,9 +41,11 @@ class Console:
                     break
                 recu += bloc
             except socket.timeout:
-                if PROMPT.search(recu.rstrip()):
+                if PROMPT.search(re.sub(rb"\x1b\[[0-9;?]*[a-zA-Z]", b"", recu).rstrip()):
                     break
-        return re.sub(rb"\xff..", b"", recu).decode("latin1").replace("\r", "")
+        # Retire la negociation telnet et les sequences d'affichage du terminal.
+        recu = re.sub(rb"\xff..|\x1b\[[0-9;?]*[a-zA-Z]", b"", recu)
+        return recu.decode("latin1").replace("\r", "")
 
 
 def une_console(port, tests, prepare, resultats, erreurs):

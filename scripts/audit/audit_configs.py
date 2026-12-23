@@ -34,6 +34,15 @@ def exception_acl(x):
     return None
 
 
+def seulement_span(chemin, resultat):
+    """Vrai si les seuls ports en cause recoivent une copie SPAN, donc aucun poste."""
+    texte = chemin.read_text(encoding="utf-8")
+    span = {p.replace("Gi", "GigabitEthernet")
+            for p in re.findall(r"^monitor session \d+ destination interface (\S+)", texte, re.M)}
+    ports = set(re.findall(r"GigabitEthernet[\d/]+", " ".join(resultat.evidence)))
+    return resultat.check_id in ("L2-03", "L2-04") and bool(ports) and ports <= span
+
+
 def exception(equipement, controle):
     if equipement in HORS_PERIMETRE:
         return HORS_PERIMETRE[equipement]
@@ -74,6 +83,8 @@ def main():
             for r in resultats:
                 if r.status == "fail":
                     raison = exception(f.stem, r.check_id)
+                    if not raison and seulement_span(f, r):
+                        raison = "port de destination SPAN : il ne recoit qu'une copie du trafic, aucun poste"
                     if raison:
                         exceptions.setdefault(raison, set()).add(f.stem)
                     else:

@@ -12,6 +12,9 @@ N'annonce que ce que tu peux expliquer. Relis le Lab 5 et le Lab 6 avant de les 
 **Quelle panne vous a le plus appris ?**
 > Après un redémarrage, mon poste d'administration ne joignait plus le routeur, alors qu'un switch y arrivait. Sa table ARP avait encore l'ancienne adresse MAC. J'ai fixé la MAC du routeur virtuel. Depuis, je vérifie que l'entrée ARP est présente, mais aussi qu'elle est juste.
 
+**Racontez une panne difficile.**
+> Un poste ne pouvait pas faire de ping vers Internet, alors que le web passait avec une seconde de retard. J'ai d'abord soupçonné la règle, puis le simulateur. En changeant une seule chose à la fois, on a vu que seul le premier paquet de chaque flux était perdu, et seulement quand le NAT et CEF étaient actifs ensemble. La leçon : ne pas s'arrêter à la première explication plausible.
+
 **Que changeriez-vous pour la production ?**
 > Un cœur redondant avec VRRP et agrégation de liens, un vrai pare-feu en haute disponibilité, RADIUS ou TACACS+ avec 802.1X, un serveur de journaux et NTP, et IKEv2 avec des algorithmes actuels.
 
@@ -101,6 +104,14 @@ N'annonce que ce que tu peux expliquer. Relis le Lab 5 et le Lab 6 avant de les 
 **Comment limiter une inondation de SYN ?** Limiter les connexions à moitié ouvertes, utiliser les SYN cookies, filtrer en amont chez l'opérateur, ou passer par un service anti-DDoS.
 
 **Durcir un équipement ?** SSH v2 seul, comptes individuels avec AAA, accès depuis le VLAN de gestion, services inutiles coupés, SNMPv3, journaux centralisés, NTP, ports libres éteints, mises à jour et sauvegardes.
+
+**Comment surveillez-vous ce réseau ?** Un poste SOC reçoit une copie du trunk du routeur. Suricata compare le trafic à la politique, les équipements envoient leurs refus par syslog, et NTP donne une heure commune pour relier les deux.
+
+**Une alerte arrive, que faites-vous ?** Je vérifie si elle est vraie avec une deuxième source, j'identifie la machine et l'étendue, je contiens si nécessaire, puis je documente.
+
+**Faux positif ou faux négatif, lequel est le pire ?** Le faux négatif : l'incident passe inaperçu. Mais trop de faux positifs finissent par en créer, car l'équipe ne regarde plus.
+
+**Où placer un IDS ?** Là où passe le trafic important : ici, le lien entre le switch et le routeur. Il ne voit pas ce qui reste dans un même VLAN sur un switch, ni le trafic d'Internet vers la DMZ.
 
 ## Culture Huawei
 

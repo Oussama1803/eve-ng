@@ -57,11 +57,13 @@ Elles valent mieux que des exemples inventés : en entretien, tu peux les racont
 - **Cause** : la table de DHCP snooping est vide, donc DAI rejette les ARP de PC1.
 - **Leçon** : une protection dépend parfois d'une table qui disparaît. En production, on la sauvegarde avec `ip dhcp snooping database`.
 
-### Le ping de PC1 vers Internet échoue, le web passe (Lab 5)
+### Le premier paquet perdu (Lab 5)
 
-- **Mesure** : capture des deux côtés du pare-feu. La demande entre, elle ne sort pas. TCP 80 et UDP 53 passent. Un ping envoyé par R1 avec une adresse du VLAN 10 passe aussi.
-- **Conclusion** : la règle est bonne. FW ne transmet pas les paquets ICMP produits par VPCS. La raison exacte n'a pas été trouvée.
-- **Leçon** : comparer avec une seconde source avant d'accuser la règle, et dire clairement ce qu'on ne sait pas.
+- **Constat** : le ping de PC1 vers Internet échoue, le web passe mais avec une seconde de retard.
+- **Fausses pistes** : la règle du pare-feu, puis VPCS.
+- **Mesure** : des pings où un seul champ change à la fois, puis une fonction de FW coupée à la fois. Sans NAT, tout passe. Sans CEF, tout passe.
+- **Cause** : NAT et CEF ensemble, sur cette vieille image, perdent le paquet qui crée une traduction.
+- **Leçon** : un petit retard régulier est un indice, pas un détail. Et ne pas s'arrêter à la première explication plausible.
 
 ### Tous les tests bloquent d'un coup (VM)
 

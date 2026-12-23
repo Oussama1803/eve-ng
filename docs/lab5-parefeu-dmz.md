@@ -67,7 +67,7 @@ Refaits le 23/12/2026 après une remise à zéro complète du lab.
 |---|---|
 | PC1 vers EXT, TCP 80 | passe, traduit en 203.0.113.2 |
 | GUEST vers EXT, TCP 80 | passe |
-| PC1 vers EXT, UDP 53 | passe |
+| PC1 vers EXT, UDP 53 et ping | passent |
 | PC1 vers EXT, TCP 22 | bloqué par FW |
 | PC2 vers EXT, TCP 80 | bloqué par R1, ICMP code 13 |
 | PC1 vers WEB, TCP 80 | passe |
@@ -86,14 +86,32 @@ La requête HTTP d'ISP vers 203.0.113.10 reçoit une vraie réponse de WEB : `40
 
 Test ISP vers PC1 : sans route vers 192.168.0.0/16, le blocage viendrait du routage et ne prouverait rien sur le pare-feu. La route a été ajoutée le temps du test, le compteur de WAN-LAN a monté, puis elle a été retirée.
 
-Ces tests se rejouent avec `scripts/eve/run_matrix.py` ([Lab 8](lab8-audit-automatisation.md)) : 20 conformes sur 20, UDP 53 compris. Le test de la route ajoutée sur ISP reste manuel, car il change une configuration.
+Ces tests se rejouent avec `scripts/eve/run_matrix.py` ([Lab 8](lab8-audit-automatisation.md)) : UDP 53 et le ping compris. Le test de la route ajoutée sur ISP reste manuel, car il change une configuration.
 
 ## Ce qui ne marche pas ou n'est pas testé
 
-- **Ping de PC1 vers Internet** : échoue alors qu'ICMP est autorisé. La capture montre la demande qui entre dans FW, une traduction NAT est créée, mais rien ne sort. Un ping envoyé par R1 avec l'adresse 192.168.10.1 passe. La règle est donc bonne, et le problème concerne les paquets ICMP créés par VPCS. La cause exacte n'est pas trouvée.
 - **Connexion SSH complète** : le port répond et la bannière arrive, mais aucun compte n'existe. C'est à toi de le créer (voir plus bas).
 - **HTTPS vers WEB** : publié, mais WEB n'écoute que sur le port 80.
 - **Premier test après un démarrage** : il peut expirer, le temps de la résolution ARP. Il faut le refaire avant de conclure.
+
+## Le premier paquet perdu : une panne résolue
+
+**Constat.** PC1 ne pouvait pas faire de ping vers Internet, alors que le web et le DNS passaient. Les connexions web mettaient toujours une seconde de trop.
+
+**Fausses pistes.** La règle du pare-feu, puis un défaut de VPCS. Un ping envoyé par R1 passait à 3 sur 4, ce qui semblait accuser VPCS.
+
+**Mesure décisive.** Des pings fabriqués, où un seul champ change à la fois. Aucun champ ne comptait : le premier paquet de chaque nouveau flux était perdu, les suivants passaient.
+
+| Configuration de FW | Nouveau flux à chaque ping | Même flux |
+|---|---|---|
+| au départ | 0 sur 4 | 3 sur 4 |
+| sans CEF | 4 sur 4 | 4 sur 4 |
+| sans NAT, avec pare-feu | 4 sur 4 | 4 sur 4 |
+| NAT, sans pare-feu | 0 sur 4 | 3 sur 4 |
+
+**Cause.** Sur cette image IOS virtuelle, NAT et CEF ensemble perdent le paquet qui crée la traduction. VPCS change d'identifiant ICMP à chaque ping, donc chaque ping était un « premier paquet ». TCP, lui, renvoyait son SYN après une seconde.
+
+**Correction.** `no ip cef` sur FW. PC1 joint Internet, 3 pings sur 3. CEF est la commutation rapide de Cisco : on ne la coupe pas en production, on met l'IOS à jour.
 
 ## Après un démarrage
 

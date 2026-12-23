@@ -7,7 +7,7 @@ hostname FW
 !
 no aaa new-model
 memory-size iomem 5
-ip cef
+no ip cef
 !
 no ip domain lookup
 ip domain name lab.local

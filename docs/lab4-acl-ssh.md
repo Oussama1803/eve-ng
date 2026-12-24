@@ -111,7 +111,7 @@ SW1#telnet 192.168.99.12 22
 % Connection refused by remote host
 ```
 
-La négociation SSH va jusqu'à la demande de mot de passe sur les trois équipements. Le compte n'étant pas encore créé, **la connexion complète avec un mot de passe reste à tester**.
+Dans ce lab, la négociation SSH va jusqu'à la demande de mot de passe sur les trois équipements. La connexion complète a été réussie le 24/12/2026 au [Lab 7](lab7-soc-ids.md#connexion-ssh-complète), qui reprend les mêmes règles d'accès.
 
 ### Problèmes rencontrés
 

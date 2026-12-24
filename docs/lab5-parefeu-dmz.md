@@ -90,7 +90,7 @@ Ces tests se rejouent avec `scripts/eve/run_matrix.py` ([Lab 8](lab8-audit-autom
 
 ## Ce qui ne marche pas ou n'est pas testé
 
-- **Connexion SSH complète** : le port répond et la bannière arrive, mais aucun compte n'existe. C'est à toi de le créer (voir plus bas).
+- **Connexion SSH complète** : non testée dans ce lab, réussie au [Lab 7](lab7-soc-ids.md#connexion-ssh-complète) avec la même configuration d'accès. Le compte est à créer (voir plus bas).
 - **HTTPS vers WEB** : publié, mais WEB n'écoute que sur le port 80.
 - **Premier test après un démarrage** : il peut expirer, le temps de la résolution ARP. Il faut le refaire avant de conclure.
 

@@ -96,6 +96,29 @@ Dans un vrai SOC : prévenir l'utilisateur ou isoler le port, chercher le progra
 
 Suricata signale aussi `TCPv4 invalid checksum` sur les réponses venues d'Internet. Ce sont nos propres tests autorisés, et seuls les flux qui passent par le NAT sont touchés. Je n'ai pas cherché plus loin : la cause est probablement l'émulation. En production, une telle alerte se vérifie avant d'être désactivée.
 
+## Connexion SSH complète
+
+Testée le 24/12/2026 depuis ADMIN, avec un compte `admin` créé à la main sur chaque équipement.
+
+| Équipement | Commande depuis ADMIN | Résultat |
+|---|---|---|
+| SW1 | `ssh -l admin 192.168.99.11` | connecté, AES-256 en CBC |
+| SW2 | `ssh -l admin 192.168.99.12` | connecté |
+| R1 | `ssh -l admin 192.168.99.1` | connecté |
+| FW | `ssh -l admin 10.255.0.1` | connecté, AES-128 en CBC |
+
+SSH reste désactivé tant que l'équipement n'a pas de clé RSA. Après un effacement, et à chaque redémarrage de R1 et FW :
+
+```
+configure terminal
+crypto key generate rsa general-keys modulus 2048
+username admin privilege 15 secret MOT-DE-PASSE
+end
+write memory
+```
+
+Le mot de passe n'est ni dans Git ni dans les configurations exportées. Le mode CBC vient de la vieille image IOS du poste ADMIN ; en production, on choisit CTR ou GCM.
+
 ## Limites
 
 - **IDS seulement.** Suricata alerte, il ne bloque pas. Le mode IPS n'est pas testé.

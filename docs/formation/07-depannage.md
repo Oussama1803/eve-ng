@@ -29,7 +29,7 @@ Lire une interface : `administratively down` = `shutdown` ; `down/down` = câble
 
 ## Les pannes réelles de ce projet
 
-Elles valent mieux que des exemples inventés : en entretien, tu peux les raconter.
+Rencontrées pendant les labs, avec ce qu'il faut en retenir.
 
 ### ADMIN ne joint plus R1 après un redémarrage (Lab 4)
 

@@ -51,7 +51,7 @@ Prérequis : bases de TCP/IP, du routage et de la commutation.
 |---|---|
 | Menaces, politiques de pare-feu, NAT | chapitres 5 et 6, Lab 5 |
 | VPN IPsec | chapitre 6, Lab 6 |
-| Haute disponibilité du pare-feu | théorie, [questions d'entretien](../entretien/questions.md) |
+| Haute disponibilité du pare-feu | théorie |
 | AAA, authentification des utilisateurs | bases seulement |
 | IPS, antivirus | bases seulement, Lab 7 non réalisé |
 | Chiffrement, hash, PKI | bases seulement |
@@ -97,5 +97,3 @@ OSPF et IS-IS avancés, BGP avancé et route reflectors, routage IPv6, Super-VLA
 3. **HCIP-Security** pour la sécurité, ou **HCIP-Datacom** pour le réseau, une fois en poste.
 
 Avant le premier examen : lire les supports officiels, combler WLAN, IPv6 et automatisation, puis faire l'examen blanc.
-
-En entretien, dire simplement : « Je n'ai pas encore de certification Huawei. J'ai monté les labs sur Cisco et préparé les équivalents VRP ; HCIA-Datacom est la première que je viserais. » C'est vrai et vérifiable.

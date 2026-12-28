@@ -13,7 +13,7 @@ Un parcours des bases au niveau ingénieur. Chaque chapitre suit le même ordre 
 | 7 | [Méthode de dépannage](07-depannage.md) | pannes réelles du projet |
 | 8 | [SOC : surveiller le réseau](08-soc.md) | Lab 7 |
 
-Ensuite : [comparatif Cisco / Huawei VRP](../huawei/cisco-vrp.md), [certifications Huawei](../huawei/certifications.md), [questions d'entretien](../entretien/questions.md) et [scénarios](../entretien/scenarios.md).
+Ensuite : [comparatif Cisco / Huawei VRP](../huawei/cisco-vrp.md) et [certifications Huawei](../huawei/certifications.md).
 
 ## Comment travailler
 
@@ -33,8 +33,4 @@ Ensuite : [comparatif Cisco / Huawei VRP](../huawei/cisco-vrp.md), [certificatio
 | 5 | Chapitre 4, BGP et chapitre 5 | dérouler le choix du meilleur chemin BGP |
 | 6 | Chapitre 6, Labs 4 et 5 | écrire une matrice de flux et la traduire en règles |
 | 7 | Lab 6, VPN | reconnaître une panne IKE phase 1, phase 2 ou routage |
-| 8 | Chapitre 7 et entretien | résoudre les scénarios à voix haute |
-
-## Si l'entretien est demain
-
-Dans l'ordre : le trajet d'un paquet (chapitre 1), le [calcul rapide de sous-réseaux](02-ipv4-subnetting.md#méthode-rapide), VLAN et STP (chapitre 3), OSPF (chapitre 4), puis la partie [différences qui piègent](../huawei/cisco-vrp.md#différences-qui-piègent) de VRP.
+| 8 | Chapitre 7 | résoudre une panne provoquée en suivant la méthode |

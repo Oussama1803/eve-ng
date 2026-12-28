@@ -14,7 +14,6 @@ Dernière mise à jour : 23/12/2026. « Testé » veut dire observé sur EVE-NG,
 | Lab 8, audit et rejeu des tests | testé | [lab8-audit-automatisation.md](lab8-audit-automatisation.md) |
 | Cours réseau et SOC | écrit | [formation](formation/README.md) |
 | Guide Huawei | écrit, commandes VRP non exécutées | [certifications](huawei/certifications.md), [comparatif](huawei/cisco-vrp.md) |
-| Préparation d'entretien | écrit | [questions](entretien/questions.md), [scénarios](entretien/scenarios.md) |
 
 ## Ce que toi seul peux faire
 

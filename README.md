@@ -19,10 +19,8 @@ L'avancement détaillé et ce qui n'est pas testé sont dans [docs/suivi.md](doc
 
 ## Apprendre avec ce dépôt
 
-- **Pour commencer : [réviser le projet en une heure](docs/revision-express.md)**
 - [Cours réseau et SOC en huit chapitres](docs/formation/README.md), avec exercices corrigés
 - [Certifications Huawei](docs/huawei/certifications.md) et [comparatif Cisco / VRP](docs/huawei/cisco-vrp.md)
-- [Questions](docs/entretien/questions.md) et [scénarios d'entretien](docs/entretien/scenarios.md)
 
 L'architecture, les flux attendus et les choix de conception sont dans [docs/architecture.md](docs/architecture.md). Les adresses sont dans [docs/ip-addressing.md](docs/ip-addressing.md).
 
@@ -63,7 +61,7 @@ docs/lab6-ospf-bgp-ipsec.md    Lab 6 : routage et VPN entre deux sites, pannes p
 docs/lab8-audit-automatisation.md   Lab 8 : audit et rejeu des tests
 docs/lab7-soc-ids.md           Lab 7 : poste SOC, alertes observées, limites
 docs/suivi.md                  avancement et limites
-docs/formation/, huawei/, entretien/   supports d'apprentissage
+docs/formation/, huawei/       supports d'apprentissage
 docs/architecture.md           zones, frontières, flux, ressources, feuille de route
 docs/ip-addressing.md          réseaux, équipements, ports des switches
 
